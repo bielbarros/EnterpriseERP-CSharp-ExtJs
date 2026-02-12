@@ -16,6 +16,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services.Interfaces
         Task<IEnumerable<PurchaseDto>> GetPurchaseHistoryAsync(Guid clientId);
         Task AddPaymentAsync(Guid clientId, PaymentDto dto);
         Task<IEnumerable<PaymentDto>> GetPaymentsAsync(Guid clientId);
+        Task<CreditSummaryDto> GetCreditSummaryAsync(Guid clientId);
     }
 }
 

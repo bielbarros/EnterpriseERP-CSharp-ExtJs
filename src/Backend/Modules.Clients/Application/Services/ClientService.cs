@@ -180,6 +180,30 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
             var payments = await _repo.GetPaymentsAsync(clientId);
             return payments.Select(p => new PaymentDto { Amount = p.Amount, Description = p.Description });
         }
+
+        public async Task<CreditSummaryDto> GetCreditSummaryAsync(Guid clientId)
+        {
+            var c = await _repo.GetByIdAsync(clientId);
+            if (c == null || c.IsDeleted) throw new Kripton.Erp.Common.Exceptions.BusinessException("Cliente inválido.");
+
+            var purchases = await _repo.GetPurchaseHistoryAsync(clientId);
+            var payments = await _repo.GetPaymentsAsync(clientId);
+
+            var purchasesTotal = purchases.Sum(p => p.Amount);
+            var paymentsTotal = payments.Sum(p => p.Amount);
+            var currentBalance = purchasesTotal - paymentsTotal;
+            var available = c.CreditLimit - currentBalance;
+
+            return new CreditSummaryDto
+            {
+                ClientId = clientId,
+                CreditLimit = c.CreditLimit,
+                PurchasesTotal = purchasesTotal,
+                PaymentsTotal = paymentsTotal,
+                CurrentBalance = currentBalance,
+                AvailableCredit = available < 0 ? 0 : available
+            };
+        }
     }
 }
 

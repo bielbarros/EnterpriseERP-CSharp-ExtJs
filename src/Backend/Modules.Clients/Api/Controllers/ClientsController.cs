@@ -68,6 +68,13 @@ namespace Kripton.Erp.Modules.Clients.Api.Controllers
             var hist = await _service.GetPurchaseHistoryAsync(id);
             return Ok(hist);
         }
+
+        [HttpGet("{id:guid}/credit")]
+        public async Task<IActionResult> GetCreditSummary(Guid id)
+        {
+            var summary = await _service.GetCreditSummaryAsync(id);
+            return Ok(summary);
+        }
     }
 }
 
