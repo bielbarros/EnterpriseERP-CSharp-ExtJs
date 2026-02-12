@@ -64,6 +64,29 @@ App.util.AuthService.prototype = {
         this._accessToken = null;
         // optionally call backend to clear refresh cookie
         this.api.request({ url: '/auth/logout', method: 'POST' });
+    },
+    // parse JWT to extract roles and claims (simple base64 decode)
+    getRoles: function(){
+        var token = this.getAccessToken();
+        if (!token) return [];
+        try {
+            var parts = token.split('.');
+            if (parts.length < 2) return [];
+            var payload = parts[1];
+            payload = payload.replace(/-/g, '+').replace(/_/g, '/');
+            while (payload.length % 4) payload += '=';
+            var json = Ext.decode(window.atob(payload));
+            var roles = [];
+            if (json.role) {
+                if (Ext.isArray(json.role)) roles = json.role;
+                else roles = [json.role];
+            } else if (json.roles) {
+                roles = json.roles;
+            }
+            return roles;
+        } catch(e){
+            return [];
+        }
     }
 };
 

@@ -22,6 +22,7 @@ namespace Kripton.Erp.Modules.Products.Domain.Entities
         public decimal MinStock { get; set; } = 0m;
         public bool ControlsStock { get; set; } = true;
         public bool IsActive { get; set; } = true;
+        public string? LogoUrl { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

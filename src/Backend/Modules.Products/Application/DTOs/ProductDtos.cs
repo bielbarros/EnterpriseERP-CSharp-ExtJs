@@ -19,6 +19,7 @@ namespace Kripton.Erp.Modules.Products.Application.DTOs
         public decimal MinStock { get; set; }
         public bool ControlsStock { get; set; }
         public bool IsActive { get; set; }
+        public string? LogoUrl { get; set; }
     }
 
     public class CreateProductDto
@@ -36,6 +37,7 @@ namespace Kripton.Erp.Modules.Products.Application.DTOs
         public decimal? MarginPercent { get; set; }
         public decimal MinStock { get; set; } = 0m;
         public bool ControlsStock { get; set; } = true;
+        public string? LogoUrl { get; set; }
     }
 
     public class UpdateProductDto : CreateProductDto

@@ -34,6 +34,54 @@ namespace Kripton.Erp.Modules.Products.Api.Controllers
             return Ok(p);
         }
 
+        [HttpPost("{id:guid}/upload-logo")]
+        public async Task<IActionResult> UploadLogo(Guid id)
+        {
+            if (!Request.HasFormContentType) return BadRequest("Content-Type inválido.");
+            var form = await Request.ReadFormAsync();
+            var file = form.Files.Count > 0 ? form.Files[0] : null;
+            if (file == null) return BadRequest("Arquivo não enviado.");
+
+            var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+            if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
+
+            var ext = Path.GetExtension(file.FileName);
+            var fileName = $"{id}{ext}";
+            var fullPath = Path.Combine(uploadsPath, fileName);
+
+            using (var stream = System.IO.File.Create(fullPath))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // update product logo URL
+            var p = await _service.GetByIdAsync(id);
+            if (p == null) return NotFound();
+            p.LogoUrl = $"/uploads/{fileName}";
+
+            // Persist logo URL via update
+            var updateDto = new UpdateProductDto
+            {
+                TenantId = p.TenantId,
+                SKU = p.SKU,
+                Barcode = p.Barcode,
+                Name = p.Name,
+                Description = p.Description,
+                CategoryId = p.CategoryId,
+                BrandId = p.BrandId,
+                UnitOfMeasure = p.UnitOfMeasure,
+                Cost = p.Cost,
+                Price = p.Price,
+                MarginPercent = p.MarginPercent,
+                MinStock = p.MinStock,
+                ControlsStock = p.ControlsStock,
+                LogoUrl = p.LogoUrl
+            };
+            await _service.UpdateAsync(id, updateDto);
+
+            return Ok(new { logoUrl = p.LogoUrl });
+        }
+
         [HttpGet("tenant/{tenantId:guid}")]
         public async Task<IActionResult> ListByTenant(Guid tenantId)
         {

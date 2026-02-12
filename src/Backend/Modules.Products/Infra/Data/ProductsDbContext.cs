@@ -30,6 +30,7 @@ namespace Kripton.Erp.Modules.Products.Infra.Data
                 b.Property(x => x.MarginPercent).HasPrecision(5,2);
                 b.Property(x => x.MinStock).HasPrecision(18,2);
                 b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+                b.Property(x => x.LogoUrl).HasMaxLength(500);
             });
 
             modelBuilder.Entity<Category>(b =>
