@@ -21,7 +21,34 @@ App.view.products.ProductsGrid = Ext.extend(Ext.grid.GridPanel, {
             colModel: cm,
             tbar: [{
                 text: 'Novo Produto',
-                handler: function(){ App.toast.info('Implementar formulário'); }
+                handler: function(){ 
+                    var win = new App.view.products.ProductForm({ listeners: { saved: function(){ this.store.reload(); }, scope: this } });
+                    win.show();
+                }, scope: this
+            }, {
+                text: 'Editar Produto',
+                handler: function(){
+                    var rec = this.getSelectionModel().getSelected();
+                    if (!rec) { App.toast.info('Selecione um produto.'); return; }
+                    var win = new App.view.products.ProductForm({ record: rec, listeners: { saved: function(){ this.store.reload(); }, scope: this } });
+                    win.show();
+                }, scope: this
+            }, {
+                text: 'Alterar Preço',
+                handler: function(){
+                    var rec = this.getSelectionModel().getSelected();
+                    if (!rec) { App.toast.info('Selecione um produto.'); return; }
+                    var win = new App.view.products.ChangePriceWindow({ productId: rec.get('Id'), listeners: { saved: function(){ this.store.reload(); }, scope: this } });
+                    win.show();
+                }, scope: this
+            }, {
+                text: 'Histórico de Preço',
+                handler: function(){
+                    var rec = this.getSelectionModel().getSelected();
+                    if (!rec) { App.toast.info('Selecione um produto.'); return; }
+                    var win = new App.view.products.PriceHistoryWindow({ productId: rec.get('Id') });
+                    win.show();
+                }, scope: this
             }, '-', {
                 xtype: 'textfield',
                 emptyText: 'Pesquisar SKU/Nome',
