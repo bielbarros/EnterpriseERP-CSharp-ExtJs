@@ -44,3 +44,15 @@ INSERT INTO [dbo].[Roles] (Id, Name) VALUES (NEWID(), 'Admin');
 INSERT INTO [dbo].[Roles] (Id, Name) VALUES (NEWID(), 'Usuário');
 INSERT INTO [dbo].[Roles] (Id, Name) VALUES (NEWID(), 'Financeiro');
 
+CREATE TABLE [dbo].[PasswordResetTokens] (
+    [Id] UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+    [TokenHash] NVARCHAR(128) NOT NULL UNIQUE,
+    [UserId] UNIQUEIDENTIFIER NOT NULL,
+    [ExpiresAt] DATETIME2 NOT NULL,
+    [CreatedAt] DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    [UsedAt] DATETIME2 NULL,
+    CONSTRAINT FK_PasswordResetTokens_User FOREIGN KEY (UserId) REFERENCES [dbo].[Users](Id)
+);
+
+CREATE INDEX IX_PasswordResetTokens_UserId ON [dbo].[PasswordResetTokens]([UserId]);
+
