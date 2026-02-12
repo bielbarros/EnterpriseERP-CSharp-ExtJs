@@ -1,5 +1,8 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Kripton.Erp.Modules.Products.Application.DTOs;
 using Kripton.Erp.Modules.Products.Application.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -45,7 +48,18 @@ namespace Kripton.Erp.Modules.Products.Api.Controllers
             var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
             if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
 
-            var ext = Path.GetExtension(file.FileName);
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowed = new[] { ".png", ".jpg", ".jpeg" };
+
+            if (!allowed.Contains(ext))
+                return BadRequest("Tipo de arquivo inválido. Apenas PNG/JPG permitidos.");
+
+            if (file.Length > 2 * 1024 * 1024) // 2MB
+                return BadRequest("Arquivo muito grande. Máx 2MB.");
+
+            if (!(file.ContentType == "image/png" || file.ContentType == "image/jpeg"))
+                return BadRequest("Tipo de conteúdo inválido.");
+
             var fileName = $"{id}{ext}";
             var fullPath = Path.Combine(uploadsPath, fileName);
 

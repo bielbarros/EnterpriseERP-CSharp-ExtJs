@@ -8,6 +8,10 @@ App.view.products.ProductsGrid = Ext.extend(Ext.grid.GridPanel, {
         var tenantId = ''; // TODO: obter tenant do contexto
         this.store = new App.store.ProductsStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
+            {header: '', dataIndex: 'LogoUrl', width: 60, renderer: function(v){
+                if (!v) return '';
+                return '<img src="'+v+'" style="width:48px;height:32px;object-fit:cover;border-radius:4px" />';
+            }},
             {header: 'SKU', dataIndex: 'SKU', width: 100},
             {header: 'Código de Barras', dataIndex: 'Barcode', width: 120},
             {header: 'Nome', dataIndex: 'Name', width: 200},

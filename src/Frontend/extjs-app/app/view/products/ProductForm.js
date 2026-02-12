@@ -31,6 +31,14 @@ App.view.products.ProductForm = Ext.extend(Ext.Window, {
                 xtype: 'checkbox', fieldLabel: 'Controla Estoque', name: 'ControlsStock', checked: true
             },{
                 xtype: 'textfield', fieldLabel: 'Imagem do Produto', name: 'file', inputType: 'file', id: 'productImage'
+            },{
+                xtype: 'box',
+                autoEl: {
+                    tag: 'img',
+                    id: 'productImagePreview',
+                    src: '',
+                    style: 'width:128px;height:80px;object-fit:cover;border:1px solid #ccc;display:none;margin-top:8px'
+                }
             }],
             buttons: [{
                 text: 'Salvar',
@@ -63,7 +71,22 @@ App.view.products.ProductForm = Ext.extend(Ext.Window, {
                             var fileEl = Ext.get('productImage');
                             if (fileEl && fileEl.dom && fileEl.dom.files && fileEl.dom.files.length > 0 && productId){
                                 var fd = new FormData();
-                                fd.append('file', fileEl.dom.files[0]);
+                                var f = fileEl.dom.files[0];
+                                var allowedTypes = ['image/png','image/jpeg'];
+                                var maxSize = 2 * 1024 * 1024;
+                                if (allowedTypes.indexOf(f.type) === -1){
+                                    App.toast.error('Tipo de arquivo inválido. Apenas PNG/JPG permitidos.');
+                                    me.fireEvent('saved');
+                                    me.close();
+                                    return;
+                                }
+                                if (f.size > maxSize){
+                                    App.toast.error('Arquivo muito grande. Máx 2MB.');
+                                    me.fireEvent('saved');
+                                    me.close();
+                                    return;
+                                }
+                                fd.append('file', f);
                                 var xhr = new XMLHttpRequest();
                                 xhr.open('POST', App.api.baseUrl + '/Products/' + productId + '/upload-logo', true);
                                 // attach Authorization header
@@ -100,6 +123,50 @@ App.view.products.ProductForm = Ext.extend(Ext.Window, {
         if (this.record){
             this.form.getForm().loadRecord(this.record);
         }
+        // setup image preview and file change handler (deferred to ensure DOM)
+        Ext.defer(function(){
+            try {
+                var fileEl = Ext.get('productImage');
+                var previewEl = Ext.get('productImagePreview');
+                if (previewEl && this.record && this.record.get('LogoUrl')) {
+                    previewEl.dom.src = this.record.get('LogoUrl');
+                    previewEl.dom.style.display = 'block';
+                }
+                if (fileEl && fileEl.dom){
+                    fileEl.on('change', function(){
+                        var f = fileEl.dom.files && fileEl.dom.files[0];
+                        if (f){
+                            // validate type and size on client
+                            var allowedTypes = ['image/png','image/jpeg'];
+                            var maxSize = 2 * 1024 * 1024; // 2MB
+                            if (allowedTypes.indexOf(f.type) === -1){
+                                App.toast.error('Tipo de arquivo inválido. Apenas PNG/JPG permitidos.');
+                                fileEl.dom.value = '';
+                                var p = Ext.get('productImagePreview');
+                                if (p && p.dom) p.dom.style.display = 'none';
+                                return;
+                            }
+                            if (f.size > maxSize){
+                                App.toast.error('Arquivo muito grande. Máx 2MB.');
+                                fileEl.dom.value = '';
+                                var p = Ext.get('productImagePreview');
+                                if (p && p.dom) p.dom.style.display = 'none';
+                                return;
+                            }
+                            var reader = new FileReader();
+                            reader.onload = function(e){
+                                var p = Ext.get('productImagePreview');
+                                if (p && p.dom){
+                                    p.dom.src = e.target.result;
+                                    p.dom.style.display = 'block';
+                                }
+                            };
+                            reader.readAsDataURL(f);
+                        }
+                    });
+                }
+            } catch(e) { /* ignore */ }
+        }, 200, this);
     }
 });
 
