@@ -10,6 +10,9 @@ namespace Kripton.Erp.Modules.Finance.Application.DTOs
         public DateTime DueDate { get; set; }
         public decimal Amount { get; set; }
         public string? Description { get; set; }
+        // payment terms: number of installments (1 = single), and days between installments
+        public int Installments { get; set; } = 1;
+        public int DaysBetweenInstallments { get; set; } = 30;
     }
 
     public class CreditEntryDto
