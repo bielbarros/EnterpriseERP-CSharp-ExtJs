@@ -56,6 +56,21 @@ namespace Kripton.Erp.Modules.Auth.Infra.Repositories
         {
             _db.RefreshTokens.Update(token);
         }
+
+        public async Task AddPasswordResetTokenAsync(PasswordResetToken token)
+        {
+            await _db.PasswordResetTokens.AddAsync(token);
+        }
+
+        public async Task<PasswordResetToken> GetPasswordResetTokenByHashAsync(string tokenHash)
+        {
+            return await _db.PasswordResetTokens.FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
+        }
+
+        public async Task MarkPasswordResetTokenUsedAsync(PasswordResetToken token)
+        {
+            _db.PasswordResetTokens.Update(token);
+        }
     }
 }
 

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kripton.Erp.Modules.Companies.Domain.Entities;
 using Kripton.Erp.Modules.Companies.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Kripton.Erp.Modules.Companies.Infra.Data;
 
 namespace Kripton.Erp.Modules.Companies.Infra.Repositories
 {

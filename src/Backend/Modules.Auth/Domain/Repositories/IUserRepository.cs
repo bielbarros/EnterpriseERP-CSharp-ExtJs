@@ -15,6 +15,9 @@ namespace Kripton.Erp.Modules.Auth.Domain.Repositories
         Task AddRefreshTokenAsync(RefreshToken token);
         Task<RefreshToken> GetRefreshTokenAsync(string token);
         Task RevokeRefreshTokenAsync(RefreshToken token);
+        Task AddPasswordResetTokenAsync(PasswordResetToken token);
+        Task<PasswordResetToken> GetPasswordResetTokenByHashAsync(string tokenHash);
+        Task MarkPasswordResetTokenUsedAsync(PasswordResetToken token);
     }
 }
 

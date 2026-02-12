@@ -8,6 +8,8 @@ using Kripton.Erp.Modules.Companies.Application.Services;
 using Kripton.Erp.Modules.Companies.Application.Services.Interfaces;
 using Kripton.Erp.Modules.Companies.Infra.Data;
 using Kripton.Erp.Modules.Companies.Infra.Repositories;
+using Kripton.Erp.Modules.Auth.Domain.Repositories;
+using Kripton.Erp.Modules.Companies.Domain.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

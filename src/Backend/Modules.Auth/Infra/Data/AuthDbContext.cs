@@ -10,6 +10,7 @@ namespace Kripton.Erp.Modules.Auth.Infra.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -54,6 +55,16 @@ namespace Kripton.Erp.Modules.Auth.Infra.Data
                 b.ToTable("RefreshTokens");
                 b.HasKey(x => x.Id);
                 b.HasIndex(x => x.Token).IsUnique();
+                b.HasIndex(x => x.UserId);
+                b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            });
+
+            modelBuilder.Entity<PasswordResetToken>(b =>
+            {
+                b.ToTable("PasswordResetTokens");
+                b.HasKey(x => x.Id);
+                b.Property(x => x.TokenHash).IsRequired().HasMaxLength(128);
+                b.HasIndex(x => x.TokenHash).IsUnique();
                 b.HasIndex(x => x.UserId);
                 b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             });

@@ -97,17 +97,54 @@ namespace Kripton.Erp.Modules.Auth.Application.Services
             var user = await _userRepository.GetByEmailAsync(dto.Email);
             if (user == null) return; // não vazar informação
 
-            // gerar token temporário para reset (pode ser JWT ou GUID salvo em tabela)
-            var resetToken = Guid.NewGuid().ToString("N");
+            // gerar token criptograficamente forte (base64url)
+            var rawTokenBytes = new byte[32];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(rawTokenBytes);
+            }
+            var resetToken = Convert.ToBase64String(rawTokenBytes).Replace('+','-').Replace('/','_').TrimEnd('=');
 
-            // TODO: persistir reset token com expiração e enviar por e-mail
+            // armazenar hash do token no banco (SHA256) para não salvar o token em texto
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var hashBytes = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(resetToken));
+            var tokenHash = BitConverter.ToString(hashBytes).Replace("-","").ToLowerInvariant();
+
+            var prt = new PasswordResetToken
+            {
+                TokenHash = tokenHash,
+                UserId = user.Id,
+                ExpiresAt = DateTime.UtcNow.AddHours(1)
+            };
+
+            await _userRepository.AddPasswordResetTokenAsync(prt);
+            await _userRepository.SaveChangesAsync();
+
             await _emailSender.SendPasswordResetAsync(user.Email, resetToken);
         }
-
         public async Task ResetPasswordAsync(ResetPasswordDto dto)
         {
-            // TODO: validar token (buscar tabela de tokens) e obter usuário
-            throw new NotImplementedException("Implementar lógica de reset usando tokens persistidos.");
+            if (string.IsNullOrWhiteSpace(dto.Token)) throw new ArgumentException("Token inválido.");
+            if (string.IsNullOrWhiteSpace(dto.NewPassword)) throw new ArgumentException("Nova senha inválida.");
+
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var hashBytes = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(dto.Token));
+            var tokenHash = BitConverter.ToString(hashBytes).Replace("-","").ToLowerInvariant();
+
+            var stored = await _userRepository.GetPasswordResetTokenByHashAsync(tokenHash);
+            if (stored == null) throw new InvalidOperationException("Token inválido ou expirado.");
+            if (stored.UsedAt != null) throw new InvalidOperationException("Token já utilizado.");
+            if (stored.ExpiresAt < DateTime.UtcNow) throw new InvalidOperationException("Token expirado.");
+
+            var user = await _userRepository.GetByIdAsync(stored.UserId);
+            if (user == null) throw new InvalidOperationException("Usuário não encontrado.");
+
+            // atualizar senha
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, workFactor: BcryptWorkFactor);
+            stored.UsedAt = DateTime.UtcNow;
+
+            await _userRepository.MarkPasswordResetTokenUsedAsync(stored);
+            await _userRepository.SaveChangesAsync();
         }
     }
 
