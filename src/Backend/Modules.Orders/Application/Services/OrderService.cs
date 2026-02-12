@@ -14,11 +14,13 @@ namespace Kripton.Erp.Modules.Orders.Application.Services
     {
         private readonly IOrderRepository _repo;
         private readonly IInventoryService _inventory;
+        private readonly Kripton.Erp.Modules.Finance.Application.Services.Interfaces.IAccountsReceivableService _arService;
 
-        public OrderService(IOrderRepository repo, IInventoryService inventory)
+        public OrderService(IOrderRepository repo, IInventoryService inventory, Kripton.Erp.Modules.Finance.Application.Services.Interfaces.IAccountsReceivableService arService)
         {
             _repo = repo;
             _inventory = inventory;
+            _arService = arService;
         }
 
         public async Task<OrderDto> CreateAsync(CreateOrderDto dto)
@@ -86,6 +88,18 @@ namespace Kripton.Erp.Modules.Orders.Application.Services
             o.Status = OrderStatus.Confirmed;
             await _repo.UpdateAsync(o);
             await _repo.SaveChangesAsync();
+            
+            // criar conta a receber para o pedido (duplica lógica de vencimento: 30 dias)
+            var arDto = new Kripton.Erp.Modules.Finance.Application.DTOs.CreateAccountsReceivableDto
+            {
+                OrderId = o.Id,
+                CompanyId = o.CompanyId,
+                ClientId = o.ClientId,
+                Amount = o.TotalAmount,
+                DueDate = DateTime.UtcNow.AddDays(30),
+                Description = $"Conta gerada para pedido {o.Id}"
+            };
+            await _arService.CreateForOrderAsync(arDto);
         }
 
         public async Task CancelOrderAsync(Guid id, Guid userId)

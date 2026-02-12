@@ -53,6 +53,11 @@ builder.Services.AddDbContext<Kripton.Erp.Modules.Orders.Infra.Data.OrdersDbCont
     options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<Kripton.Erp.Modules.Orders.Domain.Repositories.IOrderRepository, Kripton.Erp.Modules.Orders.Infra.Repositories.OrderRepository>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Orders.Application.Services.Interfaces.IOrderService, Kripton.Erp.Modules.Orders.Application.Services.OrderService>();
+// Finance / Accounts Receivable
+builder.Services.AddDbContext<Kripton.Erp.Modules.Finance.Infra.Data.FinanceDbContext>(options =>
+    options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<Kripton.Erp.Modules.Finance.Domain.Repositories.IAccountsReceivableRepository, Kripton.Erp.Modules.Finance.Infra.Repositories.AccountsReceivableRepository>();
+builder.Services.AddScoped<Kripton.Erp.Modules.Finance.Application.Services.Interfaces.IAccountsReceivableService, Kripton.Erp.Modules.Finance.Application.Services.AccountsReceivableService>();
 
 // Email sender (SMTP) - configuration based
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
