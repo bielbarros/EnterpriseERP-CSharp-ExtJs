@@ -1,0 +1,77 @@
+# Visual Studio / Rider / VSCode
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.idea/
+.vscode/
+
+# Build outputs
+bin/
+obj/
+out/
+artifacts/
+
+# Dotnet
+project.lock.json
+project.fragment.lock.json
+.dotnet/tools/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Logs and temporary files
+*.log
+logs/
+TestResults/
+*.trx
+
+# OS generated
+Thumbs.db
+.DS_Store
+
+# Certificates and secrets
+*.pfx
+*.cer
+*.key
+*.pem
+.env
+.env.*
+secrets.json
+secrets.*
+appsettings.*.Local.json
+appsettings.*.Secrets.json
+
+# Database files (LocalDB)
+*.mdf
+*.ldf
+
+# Docker
+docker-compose.override.yml
+**/docker-compose.override.yml
+
+# Coverage
+coverage/
+*.coverage
+*.coveragexml
+coverage.*
+
+# Test / tooling
+/.vs/
+/.idea/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+
+# Ignore generated migration snapshots (uncomment if you don't want to track)
+# src/**/Migrations/ModelSnapshot.cs
+
+# Composer / PHP
+vendor/
+
