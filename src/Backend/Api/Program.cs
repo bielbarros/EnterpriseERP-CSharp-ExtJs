@@ -38,6 +38,9 @@ builder.Services.AddScoped<Kripton.Erp.Modules.Clients.Domain.Repositories.IClie
 builder.Services.AddDbContext<Kripton.Erp.Modules.Products.Infra.Data.ProductsDbContext>(options =>
     options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<Kripton.Erp.Modules.Products.Domain.Repositories.IProductRepository, Kripton.Erp.Modules.Products.Infra.Repositories.ProductRepository>();
+builder.Services.AddDbContext<Kripton.Erp.Modules.Inventory.Infra.Data.InventoryDbContext>(options =>
+    options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<Kripton.Erp.Modules.Inventory.Domain.Repositories.IStockRepository, Kripton.Erp.Modules.Inventory.Infra.Repositories.StockRepository>();
 
 // Register application services
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -45,6 +48,7 @@ builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Clients.Application.Services.Interfaces.IClientService, Kripton.Erp.Modules.Clients.Application.Services.ClientService>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Products.Application.Services.Interfaces.IProductService, Kripton.Erp.Modules.Products.Application.Services.ProductService>();
+builder.Services.AddScoped<Kripton.Erp.Modules.Inventory.Application.Services.Interfaces.IInventoryService, Kripton.Erp.Modules.Inventory.Application.Services.InventoryService>();
 
 // Email sender (SMTP) - configuration based
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
