@@ -49,6 +49,10 @@ builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Clients.Application.Services.Interfaces.IClientService, Kripton.Erp.Modules.Clients.Application.Services.ClientService>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Products.Application.Services.Interfaces.IProductService, Kripton.Erp.Modules.Products.Application.Services.ProductService>();
 builder.Services.AddScoped<Kripton.Erp.Modules.Inventory.Application.Services.Interfaces.IInventoryService, Kripton.Erp.Modules.Inventory.Application.Services.InventoryService>();
+builder.Services.AddDbContext<Kripton.Erp.Modules.Orders.Infra.Data.OrdersDbContext>(options =>
+    options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<Kripton.Erp.Modules.Orders.Domain.Repositories.IOrderRepository, Kripton.Erp.Modules.Orders.Infra.Repositories.OrderRepository>();
+builder.Services.AddScoped<Kripton.Erp.Modules.Orders.Application.Services.Interfaces.IOrderService, Kripton.Erp.Modules.Orders.Application.Services.OrderService>();
 
 // Email sender (SMTP) - configuration based
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
