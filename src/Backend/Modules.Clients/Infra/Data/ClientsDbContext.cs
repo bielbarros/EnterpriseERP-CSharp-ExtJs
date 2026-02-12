@@ -9,6 +9,7 @@ namespace Kripton.Erp.Modules.Clients.Infra.Data
 
         public DbSet<Client> Clients { get; set; }
         public DbSet<PurchaseHistory> PurchaseHistories { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,6 +33,15 @@ namespace Kripton.Erp.Modules.Clients.Infra.Data
                 b.ToTable("PurchaseHistories");
                 b.HasKey(x => x.Id);
                 b.Property(x => x.Description).HasMaxLength(1000);
+                b.HasIndex(x => x.ClientId);
+            });
+
+            modelBuilder.Entity<Payment>(b =>
+            {
+                b.ToTable("Payments");
+                b.HasKey(x => x.Id);
+                b.Property(x => x.Description).HasMaxLength(500);
+                b.Property(x => x.PaidAt).HasDefaultValueSql("SYSUTCDATETIME()");
                 b.HasIndex(x => x.ClientId);
             });
         }

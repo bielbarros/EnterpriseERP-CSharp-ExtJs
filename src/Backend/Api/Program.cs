@@ -96,9 +96,13 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Business exception middleware should run before endpoints
+app.UseMiddleware<Kripton.Erp.Common.Middleware.BusinessExceptionMiddleware>();
+
 app.MapControllers();
 
 app.Run();
 
 // Expose Program class for WebApplicationFactory in integration tests
 public partial class Program { }
+

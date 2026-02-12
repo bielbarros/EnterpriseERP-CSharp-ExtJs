@@ -14,6 +14,8 @@ namespace Kripton.Erp.Modules.Clients.Application.Services.Interfaces
         Task SoftDeleteAsync(Guid id);
         Task AddPurchaseAsync(Guid clientId, PurchaseDto dto);
         Task<IEnumerable<PurchaseDto>> GetPurchaseHistoryAsync(Guid clientId);
+        Task AddPaymentAsync(Guid clientId, PaymentDto dto);
+        Task<IEnumerable<PaymentDto>> GetPaymentsAsync(Guid clientId);
     }
 }
 

@@ -14,6 +14,9 @@ namespace Kripton.Erp.Modules.Clients.Domain.Repositories
         Task UpdateAsync(Client client);
         Task AddPurchaseAsync(PurchaseHistory purchase);
         Task<IEnumerable<PurchaseHistory>> GetPurchaseHistoryAsync(Guid clientId);
+        Task AddPaymentAsync(Payment payment);
+        Task<IEnumerable<Payment>> GetPaymentsAsync(Guid clientId);
+        Task<decimal> GetPaymentsSumAsync(Guid clientId);
         Task SoftDeleteAsync(Client client);
         Task SaveChangesAsync();
     }

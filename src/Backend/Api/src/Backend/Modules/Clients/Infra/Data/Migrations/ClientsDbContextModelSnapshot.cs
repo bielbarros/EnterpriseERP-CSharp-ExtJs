@@ -74,6 +74,34 @@ namespace Api.src.Backend.Modules.Clients.Infra.Data.Migrations
                     b.ToTable("Clients", (string)null);
                 });
 
+            modelBuilder.Entity("Kripton.Erp.Modules.Clients.Domain.Entities.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("PaidAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("Payments", (string)null);
+                });
+
             modelBuilder.Entity("Kripton.Erp.Modules.Clients.Domain.Entities.PurchaseHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -99,6 +127,17 @@ namespace Api.src.Backend.Modules.Clients.Infra.Data.Migrations
                     b.HasIndex("ClientId");
 
                     b.ToTable("PurchaseHistories", (string)null);
+                });
+
+            modelBuilder.Entity("Kripton.Erp.Modules.Clients.Domain.Entities.Payment", b =>
+                {
+                    b.HasOne("Kripton.Erp.Modules.Clients.Domain.Entities.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
                 });
 
             modelBuilder.Entity("Kripton.Erp.Modules.Clients.Domain.Entities.PurchaseHistory", b =>

@@ -55,6 +55,21 @@ namespace Kripton.Erp.Modules.Clients.Infra.Repositories
             return await _db.PurchaseHistories.Where(p => p.ClientId == clientId).OrderByDescending(p => p.OccurredAt).ToListAsync();
         }
 
+        public async Task AddPaymentAsync(Payment payment)
+        {
+            await _db.Set<Payment>().AddAsync(payment);
+        }
+
+        public async Task<IEnumerable<Payment>> GetPaymentsAsync(Guid clientId)
+        {
+            return await _db.Set<Payment>().Where(p => p.ClientId == clientId).OrderByDescending(p => p.PaidAt).ToListAsync();
+        }
+
+        public async Task<decimal> GetPaymentsSumAsync(Guid clientId)
+        {
+            return await _db.Set<Payment>().Where(p => p.ClientId == clientId).SumAsync(p => (decimal?)p.Amount) ?? 0m;
+        }
+
         public async Task SoftDeleteAsync(Client client)
         {
             _db.Clients.Update(client);

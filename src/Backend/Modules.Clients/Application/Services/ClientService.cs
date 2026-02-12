@@ -33,7 +33,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
             }
 
             var existing = await _repo.GetByCpfCnpjAsync(digits);
-            if (existing != null) throw new InvalidOperationException("Cliente já cadastrado.");
+            if (existing != null) throw new Kripton.Erp.Common.Exceptions.BusinessException("Cliente já cadastrado.");
 
             var client = new Client
             {
@@ -97,7 +97,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
         public async Task UpdateAsync(Guid id, CreateClientDto dto)
         {
             var c = await _repo.GetByIdAsync(id);
-            if (c == null) throw new InvalidOperationException("Cliente não encontrado.");
+            if (c == null) throw new Kripton.Erp.Common.Exceptions.BusinessException("Cliente não encontrado.");
 
             var digits = new string(dto.CpfCnpj.Where(char.IsDigit).ToArray());
             if (dto.IsLegalPerson)
@@ -106,10 +106,10 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
                     throw new ArgumentException("CNPJ inválido.");
                 // inscrição estadual obrigatória para pessoa jurídica
                 if (string.IsNullOrWhiteSpace(dto.InscricaoEstadual))
-                    throw new ArgumentException("Inscrição Estadual obrigatória para pessoa jurídica.");
+                    throw new Kripton.Erp.Common.Exceptions.BusinessException("Inscrição Estadual obrigatória para pessoa jurídica.");
                 // validar IE por estado
                 if (!Domain.Validators.InscricaoEstadualValidator.IsValid(dto.InscricaoEstadual, dto.State))
-                    throw new ArgumentException("Inscrição Estadual inválida para o estado informado.");
+                    throw new Kripton.Erp.Common.Exceptions.BusinessException("Inscrição Estadual inválida para o estado informado.");
             }
             else
             {
@@ -129,7 +129,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
         public async Task SoftDeleteAsync(Guid id)
         {
             var c = await _repo.GetByIdAsync(id);
-            if (c == null) throw new InvalidOperationException("Cliente não encontrado.");
+            if (c == null) throw new Kripton.Erp.Common.Exceptions.BusinessException("Cliente não encontrado.");
             c.IsDeleted = true;
             await _repo.SoftDeleteAsync(c);
             await _repo.SaveChangesAsync();
@@ -138,11 +138,12 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
         public async Task AddPurchaseAsync(Guid clientId, PurchaseDto dto)
         {
             var c = await _repo.GetByIdAsync(clientId);
-            if (c == null || c.IsDeleted) throw new InvalidOperationException("Cliente inválido.");
-            // Verificar limite de crédito: soma de compras já realizadas + esta compra
+            if (c == null || c.IsDeleted) throw new Kripton.Erp.Common.Exceptions.BusinessException("Cliente inválido.");
+            // Verificar limite de crédito: soma de compras já realizadas - pagamentos + esta compra
             var history = await _repo.GetPurchaseHistoryAsync(clientId);
-            var total = history.Sum(h => h.Amount);
-            if (total + dto.Amount > c.CreditLimit) throw new InvalidOperationException("Limite de crédito excedido.");
+            var purchasesTotal = history.Sum(h => h.Amount);
+            var paymentsTotal = await _repo.GetPaymentsSumAsync(clientId);
+            if (purchasesTotal - paymentsTotal + dto.Amount > c.CreditLimit) throw new Kripton.Erp.Common.Exceptions.BusinessException("Limite de crédito excedido.");
 
             var purchase = new PurchaseHistory
             {
@@ -154,10 +155,30 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
             await _repo.SaveChangesAsync();
         }
 
+        public async Task AddPaymentAsync(Guid clientId, PaymentDto dto)
+        {
+            var c = await _repo.GetByIdAsync(clientId);
+            if (c == null || c.IsDeleted) throw new InvalidOperationException("Cliente inválido.");
+            var payment = new Domain.Entities.Payment
+            {
+                ClientId = clientId,
+                Amount = dto.Amount,
+                Description = dto.Description
+            };
+            await _repo.AddPaymentAsync(payment);
+            await _repo.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<PurchaseDto>> GetPurchaseHistoryAsync(Guid clientId)
         {
             var hist = await _repo.GetPurchaseHistoryAsync(clientId);
             return hist.Select(h => new PurchaseDto { Amount = h.Amount, Description = h.Description });
+        }
+
+        public async Task<IEnumerable<PaymentDto>> GetPaymentsAsync(Guid clientId)
+        {
+            var payments = await _repo.GetPaymentsAsync(clientId);
+            return payments.Select(p => new PaymentDto { Amount = p.Amount, Description = p.Description });
         }
     }
 }
