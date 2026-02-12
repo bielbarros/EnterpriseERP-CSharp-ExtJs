@@ -9,6 +9,7 @@ namespace Kripton.Erp.Modules.Clients.Application.DTOs
         public string Name { get; set; }
         public string CpfCnpj { get; set; }
         public string? InscricaoEstadual { get; set; }
+        public string? State { get; set; }
         public decimal CreditLimit { get; set; }
         public bool IsLegalPerson { get; set; }
     }
@@ -19,7 +20,8 @@ namespace Kripton.Erp.Modules.Clients.Application.DTOs
         public Guid TenantId { get; set; }
         public string Name { get; set; }
         public string CpfCnpj { get; set; }
-        public string InscricaoEstadual { get; set; }
+        public string? InscricaoEstadual { get; set; }
+        public string? State { get; set; }
         public decimal CreditLimit { get; set; }
         public bool IsActive { get; set; }
     }

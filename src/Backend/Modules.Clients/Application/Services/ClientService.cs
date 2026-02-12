@@ -42,6 +42,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
                 Name = dto.Name,
                 CpfCnpj = digits,
                 InscricaoEstadual = dto.InscricaoEstadual,
+                State = dto.State,
                 CreditLimit = dto.CreditLimit,
                 IsActive = true,
                 IsDeleted = false
@@ -103,6 +104,12 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
             {
                 if (!Kripton.Erp.Modules.Companies.Domain.ValueObjects.Cnpj.IsValid(digits))
                     throw new ArgumentException("CNPJ inválido.");
+                // inscrição estadual obrigatória para pessoa jurídica
+                if (string.IsNullOrWhiteSpace(dto.InscricaoEstadual))
+                    throw new ArgumentException("Inscrição Estadual obrigatória para pessoa jurídica.");
+                // validar IE por estado
+                if (!Domain.Validators.InscricaoEstadualValidator.IsValid(dto.InscricaoEstadual, dto.State))
+                    throw new ArgumentException("Inscrição Estadual inválida para o estado informado.");
             }
             else
             {
@@ -110,6 +117,7 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
             }
 
             c.Name = dto.Name;
+            c.State = dto.State;
             c.CpfCnpj = digits;
             c.InscricaoEstadual = dto.InscricaoEstadual;
             c.CreditLimit = dto.CreditLimit;
@@ -131,6 +139,11 @@ namespace Kripton.Erp.Modules.Clients.Application.Services
         {
             var c = await _repo.GetByIdAsync(clientId);
             if (c == null || c.IsDeleted) throw new InvalidOperationException("Cliente inválido.");
+            // Verificar limite de crédito: soma de compras já realizadas + esta compra
+            var history = await _repo.GetPurchaseHistoryAsync(clientId);
+            var total = history.Sum(h => h.Amount);
+            if (total + dto.Amount > c.CreditLimit) throw new InvalidOperationException("Limite de crédito excedido.");
+
             var purchase = new PurchaseHistory
             {
                 ClientId = clientId,

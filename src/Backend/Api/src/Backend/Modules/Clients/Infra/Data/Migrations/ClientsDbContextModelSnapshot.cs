@@ -42,7 +42,6 @@ namespace Api.src.Backend.Modules.Clients.Infra.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("InscricaoEstadual")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -56,6 +55,10 @@ namespace Api.src.Backend.Modules.Clients.Infra.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");

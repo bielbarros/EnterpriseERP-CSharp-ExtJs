@@ -22,6 +22,7 @@ namespace Kripton.Erp.Modules.Clients.Infra.Data
                 b.Property(x => x.CpfCnpj).IsRequired().HasMaxLength(20);
                 b.HasIndex(x => x.CpfCnpj).IsUnique();
                 b.Property(x => x.InscricaoEstadual).HasMaxLength(50);
+                b.Property(x => x.State).HasMaxLength(50);
                 b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
                 b.HasQueryFilter(c => !c.IsDeleted);
             });

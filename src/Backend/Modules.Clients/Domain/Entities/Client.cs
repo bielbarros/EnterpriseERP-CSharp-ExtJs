@@ -17,6 +17,7 @@ namespace Kripton.Erp.Modules.Clients.Domain.Entities
         public string Name { get; set; }
         public string CpfCnpj { get; set; } // CPF or CNPJ digits only
         public string? InscricaoEstadual { get; set; }
+        public string? State { get; set; }
         public decimal CreditLimit { get; set; } = 0m;
         public bool IsActive { get; set; } = true;
         public bool IsDeleted { get; set; } = false;
