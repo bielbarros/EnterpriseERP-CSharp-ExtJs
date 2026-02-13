@@ -2,35 +2,17 @@ Ext.namespace('App.view');
 
 // Use Ext.Viewport so the application occupies the full browser viewport and layouts work correctly.
 App.view.MainViewport = Ext.extend(Ext.Viewport, {
-    layout: 'fit',
+    layout: 'border',
     initComponent: function(){
-        this.items = [{
-            xtype: 'panel',
-            layout: 'fit',
-            title: 'Kripton ERP',
-            tbar: (function(){
-                var items = [];
-                items.push({ text: 'Produtos', handler: function(){ console.log('[UI] click Produtos'); App.main.loadModule('products'); } });
-                items.push({ text: 'Empresas', handler: function(){ console.log('[UI] click Empresas'); App.main.loadModule('companies'); } });
-                try {
-                    var roles = App.auth && App.auth.getRoles ? App.auth.getRoles() : [];
-                    if (roles.indexOf && roles.indexOf('Admin') !== -1) {
-                        items.push({ text: 'Usuários', handler: function(){ App.main.loadModule('users'); } });
-                    }
-                } catch(e){}
-                        items.push({ text: 'Clientes', handler: function(){ console.log('[UI] click Clientes'); App.main.loadModule('clients'); } });
-                items.push({ text: 'Estoque', handler: function(){ console.log('[UI] click Estoque'); App.main.loadModule('inventory'); } });
-                items.push({ text: 'Financeiro', handler: function(){ console.log('[UI] click Financeiro'); App.main.loadModule('finance'); } });
-                return items;
-            })(),
-            items: [{
-                xtype: 'panel',
-                itemId: 'mainContent',
-                id: 'app-mainContent',
-                layout: 'fit',
-                border: false
-            }]
-        }];
+        this.items = [
+            { region: 'north', xtype: 'panel', height: 48, border: false, tbar: [
+                { xtype: 'box', autoEl: { tag: 'div', html: '<b>Kripton ERP</b>' } },
+                '->',
+                { xtype: 'box', autoEl: { tag: 'div', html: '<span id=\"app-user\">Usuário</span>' } }
+            ] },
+            { region: 'west', xtype: null, split: true, items: [ new App.view.LeftNavPanel() ] },
+            { region: 'center', xtype: 'panel', itemId: 'mainContent', id: 'app-mainContent', layout: 'fit', border: false }
+        ];
 
         App.view.MainViewport.superclass.initComponent.apply(this, arguments);
 
@@ -62,10 +44,13 @@ App.view.MainViewport = Ext.extend(Ext.Viewport, {
                         target.update('');
                     }
                 }
-                if (mainPanel) {
+                    if (mainPanel) {
                     console.log('[App.main] mainPanel found, clearing and adding module:', name);
                     mainPanel.removeAll(true);
                     switch(name){
+                        case 'dashboard':
+                            mainPanel.add(new App.view.DashboardPanel());
+                            break;
                         case 'products':
                             var comp = App.products && App.products.createProductsModule ? App.products.createProductsModule() : new App.view.products.ProductsGrid();
                             // if factory returned a grid already rendered, ensure we add proper component
@@ -94,7 +79,15 @@ App.view.MainViewport = Ext.extend(Ext.Viewport, {
                             mainPanel.update('<h3>Módulo não implementado</h3>');
                     }
                     mainPanel.doLayout();
-                    console.log('[App.main] module added and layout done:', name);
+                    try {
+                        var el = mainPanel.getEl && mainPanel.getEl() ? mainPanel.getEl().dom : null;
+                        console.log('[App.main] module added and layout done:', name, 'mainPanel el present?', !!el);
+                        if (el) {
+                            console.log('[App.main] mainPanel size:', el.offsetWidth + 'x' + el.offsetHeight);
+                            // first 300 chars of innerHTML to inspect DOM
+                            console.log('[App.main] mainPanel innerHTML sample:', (el.innerHTML||'').slice(0,300));
+                        }
+                    } catch(e){ console.error('[App.main] post-layout probe error', e); }
                 } else {
                     console.warn('[App.main] mainPanel NOT found, using fallback', name);
                     // fallback behavior for legacy rendering into #main-content
@@ -106,7 +99,7 @@ App.view.MainViewport = Ext.extend(Ext.Viewport, {
             }
         };
 
-        this.on('afterrender', function(){ App.main.loadModule('products'); }, this);
+        this.on('afterrender', function(){ App.main.loadModule('dashboard'); }, this);
     }
 });
 
