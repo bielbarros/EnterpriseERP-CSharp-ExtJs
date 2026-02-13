@@ -6,14 +6,48 @@ App.view.MainViewport = Ext.extend(Ext.Panel, {
         this.items = [{
             xtype: 'panel',
             title: 'Kripton ERP',
+            tbar: [{
+                text: 'Produtos',
+                handler: function(){ App.main.loadModule('products'); }
+            }, {
+                text: 'Empresas',
+                handler: function(){ App.main.loadModule('companies'); }
+            }, {
+                text: 'Usuários',
+                handler: function(){ App.main.loadModule('users'); }
+            }, {
+                text: 'Clientes',
+                handler: function(){ App.main.loadModule('clients'); }
+            }],
             html: '<div id="main-content"></div>'
         }];
         App.view.MainViewport.superclass.initComponent.apply(this, arguments);
-        // render products grid into panel
-        this.on('render', function(){
-            var grid = new App.view.products.ProductsGrid();
-            grid.render('main-content');
-        }, this);
+        // expose helper to load modules dynamically
+        App.main = {
+            loadModule: function(name){
+                var target = Ext.get('main-content');
+                if (!target) return;
+                target.update(''); // clear
+                switch(name){
+                    case 'products':
+                        new App.view.products.ProductsGrid().render('main-content');
+                        break;
+                    case 'companies':
+                        new App.view.companies.CompaniesGrid().render('main-content');
+                        break;
+                    case 'users':
+                        new App.view.users.UsersGrid().render('main-content');
+                        break;
+                    case 'clients':
+                        new App.view.clients.ClientsGrid().render('main-content');
+                        break;
+                    default:
+                        target.update('<h3>Módulo não implementado</h3>');
+                }
+            }
+        };
+        // default module
+        this.on('render', function(){ App.main.loadModule('products'); }, this);
     }
 });
 
