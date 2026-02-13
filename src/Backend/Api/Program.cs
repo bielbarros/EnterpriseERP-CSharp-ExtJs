@@ -112,11 +112,16 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // Serve static files and enable HTTPS redirection only in Development
+    app.UseStaticFiles();
+    app.UseHttpsRedirection();
 }
-
-app.UseStaticFiles();
-
-app.UseHttpsRedirection();
+else
+{
+    // In Production, avoid serving static files from the app folder by default
+    // and skip HTTPS redirection here (configure reverse proxy / deployment to handle HTTPS).
+}
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -125,7 +130,38 @@ app.UseMiddleware<Kripton.Erp.Common.Middleware.BusinessExceptionMiddleware>();
 
 app.MapControllers();
 
-app.Run();
+// Start the app. In Development, start non-blocking, open browser, then wait for shutdown.
+if (app.Environment.IsDevelopment())
+{
+    // Start the web host
+    await app.StartAsync();
+
+    // Try to get the first bound URL (fallback to localhost:5000) and open the UI directly (index.html)
+    var url = app.Urls.FirstOrDefault() ?? "http://localhost:5000";
+    var uiUrl = url.TrimEnd('/') + "/index.html";
+
+    try
+    {
+        // Open default browser to the frontend index page
+        var psi = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = uiUrl,
+            UseShellExecute = true
+        };
+        System.Diagnostics.Process.Start(psi);
+    }
+    catch
+    {
+        // Best-effort: ignore failures to open browser
+    }
+
+    // Wait until shutdown (blocks here)
+    await app.WaitForShutdownAsync();
+}
+else
+{
+    app.Run();
+}
 
 // Expose Program class for WebApplicationFactory in integration tests
 public partial class Program { }

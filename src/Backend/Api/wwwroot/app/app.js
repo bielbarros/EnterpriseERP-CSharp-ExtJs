@@ -14,7 +14,8 @@ Ext.onReady(function(){
     // Show login if not authenticated
     try {
         if (!App.auth.getAccessToken()){
-            new App.view.LoginWindow().show();
+            // show landing window with tabs for login / register
+            new App.view.LandingWindow().show();
         } else {
             new App.view.MainViewport().render(document.body);
         }

@@ -17,6 +17,11 @@ App.util.AuthService.prototype = {
     },
     login: function(credentials, cb){
         var me = this;
+        // ensure device is sent (backend may validate it); use userAgent as default
+        credentials = credentials || {};
+        if (!credentials.Device && !credentials.device) {
+            credentials.Device = navigator.userAgent || 'web';
+        }
         me.api.request({
             url: '/auth/login',
             method: 'POST',
