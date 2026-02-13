@@ -18,6 +18,9 @@ App.view.MainViewport = Ext.extend(Ext.Panel, {
             }, {
                 text: 'Clientes',
                 handler: function(){ App.main.loadModule('clients'); }
+            }, {
+                text: 'Estoque',
+                handler: function(){ App.main.loadModule('inventory'); }
             }],
             html: '<div id="main-content"></div>'
         }];
