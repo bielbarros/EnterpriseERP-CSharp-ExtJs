@@ -80,6 +80,74 @@ namespace Kripton.Erp.Modules.Finance.Application.Services
                 Status = a.Status.ToString()
             };
         }
+
+        public async Task<IEnumerable<CreditEntryDto>> ListByCompanyAsync(Guid companyId)
+        {
+            var list = await _repo.ListByCompanyAsync(companyId);
+            var res = new System.Collections.Generic.List<CreditEntryDto>();
+            foreach (var a in list)
+            {
+                res.Add(new CreditEntryDto
+                {
+                    Id = a.Id,
+                    OrderId = a.OrderId,
+                    Amount = a.Amount,
+                    RemainingAmount = a.RemainingAmount,
+                    Status = a.Status.ToString()
+                });
+            }
+            return res;
+        }
+
+        public async Task<CreditEntryDto?> GetByIdAsync(Guid id)
+        {
+            var a = await _repo.GetByIdAsync(id);
+            if (a == null) return null;
+            return new CreditEntryDto
+            {
+                Id = a.Id,
+                OrderId = a.OrderId,
+                Amount = a.Amount,
+                RemainingAmount = a.RemainingAmount,
+                Status = a.Status.ToString()
+            };
+        }
+
+        public async Task ApplyPaymentAsync(Guid id, decimal amount, DateTime paymentDate)
+        {
+            var a = await _repo.GetByIdAsync(id);
+            if (a == null) throw new Kripton.Erp.Common.Exceptions.BusinessException("Conta a receber não encontrada.");
+            if (amount <= 0) throw new Kripton.Erp.Common.Exceptions.BusinessException("Valor de pagamento inválido.");
+            if (a.RemainingAmount <= 0) throw new Kripton.Erp.Common.Exceptions.BusinessException("Conta já liquidada.");
+
+            a.RemainingAmount -= amount;
+            if (a.RemainingAmount <= 0) a.Status = AccountsReceivableStatus.Paid;
+
+            // create a journal entry for payment (Debit Cash, Credit AR)
+            var journal = new Kripton.Erp.Modules.Finance.Domain.Entities.JournalEntry
+            {
+                CompanyId = a.CompanyId,
+                Description = $"Payment for AR {a.Id} on {paymentDate:yyyy-MM-dd}",
+                SourceEntityId = a.Id
+            };
+            journal.Lines.Add(new Kripton.Erp.Modules.Finance.Domain.Entities.JournalEntryLine
+            {
+                AccountCode = "1.1.2.01", // Cash
+                Amount = amount,
+                IsDebit = true
+            });
+            journal.Lines.Add(new Kripton.Erp.Modules.Finance.Domain.Entities.JournalEntryLine
+            {
+                AccountCode = "1.1.1.01", // Accounts Receivable
+                Amount = amount,
+                IsDebit = false
+            });
+
+            await _repo.UpdateAsync(a);
+            await _repo.SaveChangesAsync();
+            await _journalRepo.AddJournalAsync(journal);
+            await _journalRepo.SaveChangesAsync();
+        }
     }
 }
 

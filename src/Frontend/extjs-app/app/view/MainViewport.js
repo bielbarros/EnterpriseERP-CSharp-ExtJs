@@ -21,6 +21,9 @@ App.view.MainViewport = Ext.extend(Ext.Panel, {
             }, {
                 text: 'Estoque',
                 handler: function(){ App.main.loadModule('inventory'); }
+            }, {
+                text: 'Financeiro',
+                handler: function(){ App.main.loadModule('finance'); }
             }],
             html: '<div id="main-content"></div>'
         }];
@@ -43,6 +46,12 @@ App.view.MainViewport = Ext.extend(Ext.Panel, {
                         break;
                     case 'clients':
                         new App.view.clients.ClientsGrid().render('main-content');
+                        break;
+                    case 'inventory':
+                        new App.view.inventory.StockGrid().render('main-content');
+                        break;
+                    case 'finance':
+                        new App.view.finance.AccountsReceivableGrid().render('main-content');
                         break;
                     default:
                         target.update('<h3>Módulo não implementado</h3>');

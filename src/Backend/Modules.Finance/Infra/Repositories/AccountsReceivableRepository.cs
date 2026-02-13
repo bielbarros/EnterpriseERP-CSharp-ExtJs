@@ -30,6 +30,21 @@ namespace Kripton.Erp.Modules.Finance.Infra.Repositories
         {
             await _db.SaveChangesAsync();
         }
+
+        public async Task<IEnumerable<AccountsReceivable>> ListByCompanyAsync(Guid companyId)
+        {
+            return await _db.AccountsReceivables.AsNoTracking().Where(a => a.CompanyId == companyId).ToListAsync();
+        }
+
+        public async Task<AccountsReceivable?> GetByIdAsync(Guid id)
+        {
+            return await _db.AccountsReceivables.FirstOrDefaultAsync(a => a.Id == id);
+        }
+
+        public async Task UpdateAsync(AccountsReceivable ar)
+        {
+            _db.AccountsReceivables.Update(ar);
+        }
     }
 }
 
