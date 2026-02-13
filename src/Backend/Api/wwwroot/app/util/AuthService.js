@@ -39,6 +39,7 @@ App.util.AuthService.prototype = {
                             while (payload.length % 4) payload += '=';
                             var json = Ext.decode(window.atob(payload));
                             me._tenantId = json.tenant_id || json.tenantId || null;
+                            me._userName = json.name || json.email || null;
                         }
                     }
                 } catch(e){}
@@ -117,6 +118,10 @@ App.util.AuthService.prototype = {
     ,
     getTenantId: function(){
         return this._tenantId || null;
+    }
+    ,
+    getUserName: function(){
+        return this._userName || null;
     }
 };
 
