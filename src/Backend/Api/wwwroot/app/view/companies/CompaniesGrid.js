@@ -5,7 +5,7 @@ App.view.companies.CompaniesGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 900,
     height: 450,
     initComponent: function(){
-        var tenantId = ''; // TODO: obter tenant do contexto
+        var tenantId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
         this.store = new App.store.CompaniesStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
             {header: '', dataIndex: 'LogoUrl', width: 60, renderer: function(v){

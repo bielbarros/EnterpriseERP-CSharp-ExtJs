@@ -46,7 +46,8 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                                 new App.view.MainViewport().render(document.body);
                                 App.toast.success('Bem vindo');
                             } else {
-                                App.toast.error('Credenciais inválidas');
+                                var msg = (data && data.message) ? data.message : 'Credenciais inválidas';
+                                App.toast.error(msg);
                             }
                         });
                     }
@@ -105,7 +106,8 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                                         new App.view.MainViewport().render(document.body);
                                         App.toast.success('Bem vindo');
                                     } else {
-                                        App.toast.info('Conta criada, mas auto-login falhou. Faça login manualmente.');
+                                        var msg = (data && data.message) ? data.message : 'Conta criada, mas auto-login falhou. Faça login manualmente.';
+                                        App.toast.info(msg);
                                         me.tab.setActiveTab(0);
                                     }
                                 });

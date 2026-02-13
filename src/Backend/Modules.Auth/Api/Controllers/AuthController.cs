@@ -22,8 +22,20 @@ namespace Kripton.Erp.Modules.Auth.Api.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Register([FromBody] RegisterUserDto dto)
         {
+            // Register the user and immediately return login tokens so the client
+            // can auto-login without an extra request. This avoids race conditions
+            // and gives a nicer UX.
             await _authService.RegisterAsync(dto);
-            return Created(string.Empty, null);
+
+            // Perform login to generate tokens for the newly created user.
+            var loginDto = new LoginRequestDto
+            {
+                Email = dto.Email,
+                Password = dto.Password,
+                Device = "web" // client may override
+            };
+            var tokens = await _authService.LoginAsync(loginDto);
+            return Ok(tokens);
         }
 
         [HttpPost("login")]

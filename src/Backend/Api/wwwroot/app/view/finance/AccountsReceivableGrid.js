@@ -5,7 +5,7 @@ App.view.finance.AccountsReceivableGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 900,
     height: 450,
     initComponent: function(){
-        var companyId = ''; // TODO: obter do contexto
+        var companyId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
         this.store = new App.store.AccountsReceivableStore({ companyId: companyId });
         var cm = new Ext.grid.ColumnModel([
             {header: 'ID', dataIndex: 'Id', width: 120},

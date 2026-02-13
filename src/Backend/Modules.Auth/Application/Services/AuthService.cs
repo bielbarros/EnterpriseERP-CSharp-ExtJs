@@ -33,7 +33,7 @@ namespace Kripton.Erp.Modules.Auth.Application.Services
 
             var user = new User
             {
-                TenantId = dto.TenantId,
+                TenantId = dto.TenantId == Guid.Empty ? Guid.NewGuid() : dto.TenantId,
                 Email = dto.Email.ToLowerInvariant(),
                 Name = dto.Name,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, workFactor: BcryptWorkFactor),
@@ -52,6 +52,7 @@ namespace Kripton.Erp.Modules.Auth.Application.Services
 
             await _userRepository.AddAsync(user);
             await _userRepository.SaveChangesAsync();
+            // Optionally send welcome email / audit here
         }
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)

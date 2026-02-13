@@ -5,7 +5,7 @@ App.view.users.UsersGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 900,
     height: 450,
     initComponent: function(){
-        var tenantId = ''; // TODO: obter do contexto
+        var tenantId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
         this.store = new App.store.UsersStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
             {header: 'Email', dataIndex: 'Email', width: 250},

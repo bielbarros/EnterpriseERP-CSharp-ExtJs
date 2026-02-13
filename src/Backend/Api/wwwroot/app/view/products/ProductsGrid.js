@@ -5,7 +5,7 @@ App.view.products.ProductsGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 800,
     height: 400,
     initComponent: function(){
-        var tenantId = ''; // TODO: obter tenant do contexto
+        var tenantId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
         this.store = new App.store.ProductsStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
             {header: '', dataIndex: 'LogoUrl', width: 60, renderer: function(v){
@@ -24,8 +24,8 @@ App.view.products.ProductsGrid = Ext.extend(Ext.grid.GridPanel, {
             store: this.store,
             colModel: cm,
             tbar: (function(){
-                var roles = App.auth.getRoles();
-                var canChangePrice = Ext.Array.contains(roles, 'Admin') || Ext.Array.contains(roles, 'PriceManager');
+                var roles = App.auth.getRoles() || [];
+                var canChangePrice = (roles.indexOf && (roles.indexOf('Admin') !== -1 || roles.indexOf('PriceManager') !== -1));
                 return [{
                 text: 'Novo Produto',
                 handler: function(){ 

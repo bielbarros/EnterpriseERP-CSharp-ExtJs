@@ -29,11 +29,32 @@ App.util.AuthService.prototype = {
             success: function(resp){
                 var data = Ext.decode(resp.responseText);
                 me.setAccessToken(data.accessToken);
+                // extract tenant id from JWT and store for store queries
+                try {
+                    var token = data.accessToken || me.getAccessToken();
+                    if (token) {
+                        var parts = token.split('.');
+                        if (parts.length >= 2) {
+                            var payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                            while (payload.length % 4) payload += '=';
+                            var json = Ext.decode(window.atob(payload));
+                            me._tenantId = json.tenant_id || json.tenantId || null;
+                        }
+                    }
+                } catch(e){}
                 // assume refresh token set as HttpOnly cookie by backend
                 cb && cb(true, data);
             },
             failure: function(resp){
-                cb && cb(false, resp);
+                // try to extract server error message
+                var msg = 'Erro de autenticação';
+                try{
+                    if (resp && resp.responseText){
+                        var json = Ext.decode(resp.responseText);
+                        if (json && (json.error || json.message)) msg = json.error || json.message;
+                    }
+                }catch(e){}
+                cb && cb(false, { raw: resp, message: msg });
             }
         });
     },
@@ -92,6 +113,10 @@ App.util.AuthService.prototype = {
         } catch(e){
             return [];
         }
+    }
+    ,
+    getTenantId: function(){
+        return this._tenantId || null;
     }
 };
 

@@ -5,7 +5,7 @@ App.view.clients.ClientsGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 900,
     height: 450,
     initComponent: function(){
-        var tenantId = ''; // TODO: obter tenant do contexto
+        var tenantId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
         this.store = new App.store.ClientsStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
             {header: 'Nome', dataIndex: 'Name', width: 300},

@@ -5,8 +5,8 @@ App.view.inventory.StockGrid = Ext.extend(Ext.grid.GridPanel, {
     width: 1000,
     height: 500,
     initComponent: function(){
-        var tenantId = '';
-        this.store = new App.store.StockStore();
+        var tenantId = (App.auth && App.auth.getTenantId) ? App.auth.getTenantId() : '';
+        this.store = new App.store.StockStore({ tenantId: tenantId });
         // preload product/company stores to resolve names in renderer
         this.productStore = new App.store.ProductsStore({ tenantId: tenantId });
         this.companyStore = new App.store.CompaniesStore({ tenantId: tenantId });

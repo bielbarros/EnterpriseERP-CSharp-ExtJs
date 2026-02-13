@@ -6,25 +6,22 @@ App.view.MainViewport = Ext.extend(Ext.Panel, {
         this.items = [{
             xtype: 'panel',
             title: 'Kripton ERP',
-            tbar: [{
-                text: 'Produtos',
-                handler: function(){ App.main.loadModule('products'); }
-            }, {
-                text: 'Empresas',
-                handler: function(){ App.main.loadModule('companies'); }
-            }, {
-                text: 'Usuários',
-                handler: function(){ App.main.loadModule('users'); }
-            }, {
-                text: 'Clientes',
-                handler: function(){ App.main.loadModule('clients'); }
-            }, {
-                text: 'Estoque',
-                handler: function(){ App.main.loadModule('inventory'); }
-            }, {
-                text: 'Financeiro',
-                handler: function(){ App.main.loadModule('finance'); }
-            }],
+            tbar: (function(){
+                var items = [];
+                items.push({ text: 'Produtos', handler: function(){ App.main.loadModule('products'); } });
+                items.push({ text: 'Empresas', handler: function(){ App.main.loadModule('companies'); } });
+                // Users module requires Admin role on backend; only show if user has Admin
+                try {
+                    var roles = App.auth && App.auth.getRoles ? App.auth.getRoles() : [];
+                    if (roles.indexOf && roles.indexOf('Admin') !== -1) {
+                        items.push({ text: 'Usuários', handler: function(){ App.main.loadModule('users'); } });
+                    }
+                } catch(e){}
+                items.push({ text: 'Clientes', handler: function(){ App.main.loadModule('clients'); } });
+                items.push({ text: 'Estoque', handler: function(){ App.main.loadModule('inventory'); } });
+                items.push({ text: 'Financeiro', handler: function(){ App.main.loadModule('finance'); } });
+                return items;
+            })(),
             html: '<div id="main-content"></div>'
         }];
         App.view.MainViewport.superclass.initComponent.apply(this, arguments);
