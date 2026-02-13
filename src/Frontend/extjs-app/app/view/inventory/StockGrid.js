@@ -7,11 +7,28 @@ App.view.inventory.StockGrid = Ext.extend(Ext.grid.GridPanel, {
     initComponent: function(){
         var tenantId = '';
         this.store = new App.store.StockStore();
+        // preload product/company stores to resolve names in renderer
+        this.productStore = new App.store.ProductsStore({ tenantId: tenantId });
+        this.companyStore = new App.store.CompaniesStore({ tenantId: tenantId });
         var cm = new Ext.grid.ColumnModel([
             {header: 'Data', dataIndex: 'OccurredAt', width: 140},
             {header: 'Tipo', dataIndex: 'Type', width: 100},
-            {header: 'Produto', dataIndex: 'ProductId', width: 250, renderer: function(v){ return v; }},
-            {header: 'Empresa', dataIndex: 'CompanyId', width: 200, renderer: function(v){ return v; }},
+            {header: 'Produto', dataIndex: 'ProductId', width: 250, renderer: (function(ps){
+                return function(v){
+                    if (!v) return '';
+                    var rec = ps.getById ? ps.getById(v) : ps.findRecord('Id', v);
+                    if (rec) return rec.get('Name');
+                    return v;
+                };
+            })(this.productStore)},
+            {header: 'Empresa', dataIndex: 'CompanyId', width: 200, renderer: (function(cs){
+                return function(v){
+                    if (!v) return '';
+                    var rec = cs.getById ? cs.getById(v) : cs.findRecord('Id', v);
+                    if (rec) return rec.get('Name');
+                    return v;
+                };
+            })(this.companyStore)},
             {header: 'Quantidade', dataIndex: 'Quantity', width: 100},
             {header: 'Referência', dataIndex: 'Reference', width: 150},
             {header: 'Observação', dataIndex: 'Note', width: 200}
@@ -72,6 +89,45 @@ App.view.inventory.StockGrid = Ext.extend(Ext.grid.GridPanel, {
                         failure: function(){ App.toast.error('Falha ao obter saldo.'); }
                     });
                 }
+            }, {
+                text: 'Exportar CSV',
+                handler: function(){
+                    var records = this.store.getRange();
+                    if (!records || records.length === 0){ App.toast.info('Nenhum movimento para exportar.'); return; }
+                    var cols = ['OccurredAt','Type','ProductId','CompanyId','Quantity','Reference','Note'];
+                    var header = ['Data','Tipo','Produto','Empresa','Quantidade','Referência','Observação'];
+                    var lines = [];
+                    lines.push(header.join(','));
+                    Ext.each(records, function(rec){
+                        var prodName = '';
+                        var compName = '';
+                        var pid = rec.get('ProductId');
+                        var cid = rec.get('CompanyId');
+                        var pRec = this.productStore.getById ? this.productStore.getById(pid) : this.productStore.findRecord('Id', pid);
+                        if (pRec) prodName = pRec.get('Name');
+                        var cRec = this.companyStore.getById ? this.companyStore.getById(cid) : this.companyStore.findRecord('Id', cid);
+                        if (cRec) compName = cRec.get('Name');
+                        var row = [
+                            '"' + (rec.get('OccurredAt') || '') + '"',
+                            '"' + (rec.get('Type') || '') + '"',
+                            '"' + (prodName || pid) + '"',
+                            '"' + (compName || cid) + '"',
+                            (rec.get('Quantity') || 0),
+                            '"' + (rec.get('Reference') || '') + '"',
+                            '"' + (rec.get('Note') || '') + '"'
+                        ];
+                        lines.push(row.join(','));
+                    }, this);
+                    var csv = lines.join('\\n');
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'stock_movements.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+                }, scope: this
             }],
             bbar: new Ext.PagingToolbar({ store: this.store, pageSize: 100, displayInfo: true })
         });
