@@ -9,6 +9,8 @@ namespace Kripton.Erp.Modules.Auth.Domain.Repositories
     {
         Task<User> GetByEmailAsync(string email);
         Task<User> GetByIdAsync(Guid id);
+        Task<IEnumerable<User>> ListByTenantAsync(Guid tenantId);
+        Task UpdateAsync(User user);
         Task AddAsync(User user);
         Task SaveChangesAsync();
 

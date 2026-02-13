@@ -37,6 +37,19 @@ namespace Kripton.Erp.Modules.Auth.Infra.Repositories
                 .FirstOrDefaultAsync(u => u.Id == id);
         }
 
+        public async Task<IEnumerable<User>> ListByTenantAsync(Guid tenantId)
+        {
+            return await _db.Users
+                .Include(u => u.Roles)
+                .Where(u => u.TenantId == tenantId)
+                .ToListAsync();
+        }
+
+        public async Task UpdateAsync(User user)
+        {
+            _db.Users.Update(user);
+        }
+
         public async Task SaveChangesAsync()
         {
             await _db.SaveChangesAsync();

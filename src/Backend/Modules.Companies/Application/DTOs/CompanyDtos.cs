@@ -25,6 +25,13 @@ namespace Kripton.Erp.Modules.Companies.Application.DTOs
         public string Cnpj { get; set; }
         public string LogoUrl { get; set; }
         public bool IsActive { get; set; }
+        public string Street { get; set; }
+        public string Number { get; set; }
+        public string Complement { get; set; }
+        public string Neighborhood { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string PostalCode { get; set; }
     }
 }
 
