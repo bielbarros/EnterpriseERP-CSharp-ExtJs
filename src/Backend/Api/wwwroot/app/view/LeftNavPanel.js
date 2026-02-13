@@ -22,15 +22,22 @@ App.view.LeftNavPanel = Ext.extend(Ext.Panel, {
             };
         };
 
+        // main navigation (ordered)
         items.push(makeBtn('Dashboard','dashboard'));
         items.push(makeBtn('Produtos','products'));
         items.push(makeBtn('Empresas','companies'));
+        items.push(makeBtn('Clientes','clients'));
+        items.push(makeBtn('Pedidos','orders'));
+        items.push(makeBtn('Estoque','inventory'));
+        items.push(makeBtn('Financeiro','finance'));
         if (roles.indexOf && roles.indexOf('Admin') !== -1){
             items.push(makeBtn('Usuários','users'));
         }
-        items.push(makeBtn('Clientes','clients'));
-        items.push(makeBtn('Estoque','inventory'));
-        items.push(makeBtn('Financeiro','finance'));
+        items.push(makeBtn('Relatórios','reports'));
+        // settings only for admins
+        if (roles.indexOf && roles.indexOf('Admin') !== -1){
+            items.push(makeBtn('Configurações','settings'));
+        }
 
         Ext.apply(this, {
             items: items,
