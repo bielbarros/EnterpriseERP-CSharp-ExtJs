@@ -38,7 +38,9 @@ namespace Kripton.Erp.Modules.Companies.Api.Controllers
         public async Task<IActionResult> ListByTenant(Guid tenantId)
         {
             var list = await _service.ListByTenantAsync(tenantId);
-            return Ok(list);
+            var arr = list as System.Collections.Generic.IEnumerable<object> ?? list;
+            var listArr = arr.ToList();
+            return Ok(new { data = listArr, total = listArr.Count });
         }
 
         [HttpPut("{id:guid}")]
