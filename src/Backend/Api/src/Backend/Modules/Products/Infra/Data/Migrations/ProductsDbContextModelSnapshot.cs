@@ -95,6 +95,10 @@ namespace Api.src.Backend.Modules.Products.Infra.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("MarginPercent")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
