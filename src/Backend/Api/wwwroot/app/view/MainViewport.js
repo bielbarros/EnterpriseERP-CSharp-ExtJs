@@ -5,13 +5,13 @@ App.view.MainViewport = Ext.extend(Ext.Viewport, {
     layout: 'border',
     initComponent: function(){
         this.items = [
-            { region: 'north', xtype: 'panel', height: 48, border: false, tbar: [
+            { region: 'north', xtype: 'toolbar', height: 48, border: false, margins: '0 0 0 0', items: [
                 { xtype: 'box', autoEl: { tag: 'div', html: '<b>Kripton ERP</b>' } },
                 '->',
                 { xtype: 'box', autoEl: { tag: 'div', html: '<span id=\"app-user\">Usuário</span>' } }
             ] },
-            { region: 'west', xtype: null, split: true, items: [ new App.view.LeftNavPanel() ] },
-            { region: 'center', xtype: 'panel', itemId: 'mainContent', id: 'app-mainContent', layout: 'fit', border: false }
+            new App.view.LeftNavPanel({ region: 'west', split: true, collapsible: false, width: 220, margins: '0 0 0 0' }),
+            { region: 'center', xtype: 'panel', itemId: 'mainContent', id: 'app-mainContent', layout: 'fit', border: false, margins: '0 0 0 0' }
         ];
 
         App.view.MainViewport.superclass.initComponent.apply(this, arguments);

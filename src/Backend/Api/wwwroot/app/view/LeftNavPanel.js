@@ -3,9 +3,9 @@ Ext.namespace('App.view');
 App.view.LeftNavPanel = Ext.extend(Ext.Panel, {
     title: 'Navegação',
     width: 220,
-    collapsible: true,
+    collapsible: false,
     split: true,
-    bodyStyle: 'padding:6px',
+    bodyStyle: 'padding:8px;background:#f7fbff',
     layout: 'anchor',
     initComponent: function(){
         var me = this;
@@ -22,6 +22,7 @@ App.view.LeftNavPanel = Ext.extend(Ext.Panel, {
             };
         };
 
+        items.push(makeBtn('Dashboard','dashboard'));
         items.push(makeBtn('Produtos','products'));
         items.push(makeBtn('Empresas','companies'));
         if (roles.indexOf && roles.indexOf('Admin') !== -1){
@@ -32,7 +33,9 @@ App.view.LeftNavPanel = Ext.extend(Ext.Panel, {
         items.push(makeBtn('Financeiro','finance'));
 
         Ext.apply(this, {
-            items: items
+            items: items,
+            defaults: { xtype: 'button', anchor: '100%', style: 'text-align:left; margin-bottom:6px' },
+            autoScroll: true
         });
 
         App.view.LeftNavPanel.superclass.initComponent.apply(this, arguments);
