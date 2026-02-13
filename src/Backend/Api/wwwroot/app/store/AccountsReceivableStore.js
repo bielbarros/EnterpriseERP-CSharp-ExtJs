@@ -11,11 +11,11 @@ App.store.AccountsReceivableStore = function(config){
             root: 'data',
             totalProperty: 'total'
         }, [
-            {name: 'Id'},
-            {name: 'OrderId'},
-            {name: 'Amount', type: 'float'},
-            {name: 'RemainingAmount', type: 'float'},
-            {name: 'Status'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'OrderId', mapping: 'orderId'},
+            {name: 'Amount', mapping: 'amount', type: 'float'},
+            {name: 'RemainingAmount', mapping: 'remainingAmount', type: 'float'},
+            {name: 'Status', mapping: 'status'}
         ]),
         remoteSort: false,
         autoLoad: false,

@@ -11,15 +11,15 @@ App.store.StockStore = function(config){
             root: '',
             totalProperty: 'length'
         }, [
-            {name: 'Id'},
-            {name: 'ProductId'},
-            {name: 'CompanyId'},
-            {name: 'Type'},
-            {name: 'Quantity', type: 'float'},
-            {name: 'OccurredAt'},
-            {name: 'Reference'},
-            {name: 'Note'},
-            {name: 'UserId'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'ProductId', mapping: 'productId'},
+            {name: 'CompanyId', mapping: 'companyId'},
+            {name: 'Type', mapping: 'type'},
+            {name: 'Quantity', mapping: 'quantity', type: 'float'},
+            {name: 'OccurredAt', mapping: 'occurredAt'},
+            {name: 'Reference', mapping: 'reference'},
+            {name: 'Note', mapping: 'note'},
+            {name: 'UserId', mapping: 'userId'}
         ]),
         remoteSort: false,
         autoLoad: false,

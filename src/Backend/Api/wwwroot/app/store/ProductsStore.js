@@ -11,13 +11,13 @@ App.store.ProductsStore = function(config){
             root: 'data',
             totalProperty: 'total'
         }, [
-            {name: 'Id'},
-            {name: 'SKU'},
-            {name: 'Barcode'},
-            {name: 'Name'},
-            {name: 'Price', type: 'float'},
-            {name: 'Cost', type: 'float'},
-            {name: 'MarginPercent', type: 'float'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'SKU', mapping: 'sku'},
+            {name: 'Barcode', mapping: 'barcode'},
+            {name: 'Name', mapping: 'name'},
+            {name: 'Price', mapping: 'price', type: 'float'},
+            {name: 'Cost', mapping: 'cost', type: 'float'},
+            {name: 'MarginPercent', mapping: 'marginPercent', type: 'float'}
         ]),
         remoteSort: true,
         autoLoad: false,

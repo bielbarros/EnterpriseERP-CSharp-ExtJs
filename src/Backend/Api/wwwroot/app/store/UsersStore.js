@@ -11,11 +11,11 @@ App.store.UsersStore = function(config){
             root: 'data',
             totalProperty: 'total'
         }, [
-            {name: 'Id'},
-            {name: 'Email'},
-            {name: 'Name'},
-            {name: 'IsActive', type: 'bool'},
-            {name: 'Roles'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'Email', mapping: 'email'},
+            {name: 'Name', mapping: 'name'},
+            {name: 'IsActive', mapping: 'isActive', type: 'bool'},
+            {name: 'Roles', mapping: 'roles'}
         ]),
         remoteSort: true,
         autoLoad: false,

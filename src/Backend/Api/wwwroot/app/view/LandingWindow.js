@@ -42,8 +42,9 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                         var vals = form.getValues();
                         App.auth.login({ email: vals.email, password: vals.password, Device: navigator.userAgent || 'web' }, function(ok, data){
                             if (ok){
+                                console.log('[Auth] login success, creating MainViewport');
                                 me.close();
-                                new App.view.MainViewport().render(document.body);
+                                new App.view.MainViewport();
                                 App.toast.success('Bem vindo');
                             } else {
                                 var msg = (data && data.message) ? data.message : 'Credenciais inválidas';
@@ -102,8 +103,9 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                                 App.toast.success('Conta criada com sucesso. Efetuando login...');
                                 App.auth.login({ email: vals.email, password: vals.password, Device: navigator.userAgent || 'web' }, function(ok, data){
                                     if (ok){
+                                        console.log('[Auth] auto-login success after register, creating MainViewport');
                                         me.close();
-                                        new App.view.MainViewport().render(document.body);
+                                        new App.view.MainViewport();
                                         App.toast.success('Bem vindo');
                                     } else {
                                         var msg = (data && data.message) ? data.message : 'Conta criada, mas auto-login falhou. Faça login manualmente.';

@@ -11,13 +11,13 @@ App.store.ClientsStore = function(config){
             root: 'data',
             totalProperty: 'total'
         }, [
-            {name: 'Id'},
-            {name: 'Name'},
-            {name: 'CpfCnpj'},
-            {name: 'InscricaoEstadual'},
-            {name: 'State'},
-            {name: 'CreditLimit', type: 'float'},
-            {name: 'IsActive', type: 'bool'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'Name', mapping: 'name'},
+            {name: 'CpfCnpj', mapping: 'cpfCnpj'},
+            {name: 'InscricaoEstadual', mapping: 'inscricaoEstadual'},
+            {name: 'State', mapping: 'state'},
+            {name: 'CreditLimit', mapping: 'creditLimit', type: 'float'},
+            {name: 'IsActive', mapping: 'isActive', type: 'bool'}
         ]),
         remoteSort: true,
         autoLoad: false,

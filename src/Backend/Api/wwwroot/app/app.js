@@ -9,15 +9,20 @@ Ext.onReady(function(){
     App.toast = new App.util.Toast();
 
     // Initialize global Ajax interceptor
-    try { App.api.initInterceptors(); } catch(e) { console.error(e); }
+    try { 
+        App.api.initInterceptors(); 
+        console.log('[APP] ApiService initialized');
+    } catch(e) { console.error(e); }
 
     // Show login if not authenticated
     try {
+        console.log('[APP] auth token present?', !!App.auth.getAccessToken());
         if (!App.auth.getAccessToken()){
-            // show landing window with tabs for login / register
+            console.log('[APP] No token — showing LandingWindow');
             new App.view.LandingWindow().show();
         } else {
-            new App.view.MainViewport().render(document.body);
+            console.log('[APP] Token present — creating MainViewport');
+            new App.view.MainViewport();
         }
     } catch(e){
         console.error('UI init error', e);

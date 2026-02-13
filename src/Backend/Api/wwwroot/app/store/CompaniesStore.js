@@ -11,11 +11,11 @@ App.store.CompaniesStore = function(config){
             root: 'data',
             totalProperty: 'total'
         }, [
-            {name: 'Id'},
-            {name: 'Name'},
-            {name: 'Cnpj'},
-            {name: 'LogoUrl'},
-            {name: 'IsActive', type: 'bool'}
+            {name: 'Id', mapping: 'id'},
+            {name: 'Name', mapping: 'name'},
+            {name: 'Cnpj', mapping: 'cnpj'},
+            {name: 'LogoUrl', mapping: 'logoUrl'},
+            {name: 'IsActive', mapping: 'isActive', type: 'bool'}
         ]),
         remoteSort: true,
         autoLoad: false,
