@@ -6,15 +6,22 @@ App.view.DashboardPanel = Ext.extend(Ext.Panel, {
     initComponent: function(){
         var me = this;
 
-        // KPI strip (north)
+        // KPI strip (north) - styled cards
         this.kpis = new Ext.Panel({
             region: 'north',
-            height: 80,
-            bodyStyle: 'padding:10px',
-            html: '<div style="display:flex;gap:16px"><div style="padding:8px;background:#f5f5f5;border-radius:4px">Produtos: <b id="kpi-products">0</b></div><div style="padding:8px;background:#f5f5f5;border-radius:4px">Clientes: <b id="kpi-clients">0</b></div><div style="padding:8px;background:#f5f5f5;border-radius:4px">Empresas: <b id="kpi-companies">0</b></div></div>'
+            height: 100,
+            bodyStyle: 'padding:12px',
+            html: [
+                '<div class="kpi-row">',
+                '  <div class="kpi-card"><div class="kpi-value" id="kpi-products">0</div><div class="kpi-label">Produtos</div></div>',
+                '  <div class="kpi-card"><div class="kpi-value" id="kpi-clients">0</div><div class="kpi-label">Clientes</div></div>',
+                '  <div class="kpi-card"><div class="kpi-value" id="kpi-companies">0</div><div class="kpi-label">Empresas</div></div>',
+                '  <div style="float:right;"><div id="kpi-actions" style="display:flex;gap:8px"></div></div>',
+                '</div>'
+            ].join('')
         });
 
-        // Recent products grid (center)
+        // Quick actions (buttons) - rendered into kpi-actions after render
         this.recentStore = new App.store.ProductsStore({ tenantId: App.auth && App.auth.getTenantId ? App.auth.getTenantId() : '' });
         this.recentGrid = new Ext.grid.GridPanel({
             region: 'center',
@@ -39,6 +46,20 @@ App.view.DashboardPanel = Ext.extend(Ext.Panel, {
 
         this.on('afterrender', function(){
             console.log('[Dashboard] rendered, loading recent products');
+            // render quick action buttons into kpi-actions container
+            try {
+                var actionsEl = Ext.get('kpi-actions');
+                if (actionsEl && actionsEl.dom){
+                    actionsEl.dom.innerHTML = '';
+                    var btnHtml = '<button id="qa-new-product" class="qa-btn">Novo Produto</button>' +
+                                  '<button id="qa-new-company" class="qa-btn">Nova Empresa</button>';
+                    actionsEl.dom.innerHTML = btnHtml;
+                    // attach handlers
+                    Ext.get('qa-new-product').on('click', function(){ new App.view.products.ProductForm().show(); });
+                    Ext.get('qa-new-company').on('click', function(){ new App.view.companies.CompanyForm().show(); });
+                }
+            } catch(e){ console.error(e); }
+
             try {
                 var that = this;
                 this.recentStore.load({
