@@ -40,7 +40,7 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                         var form = this.tab.getComponent('loginForm').getForm();
                         if (!form.isValid()) return;
                         var vals = form.getValues();
-                        App.auth.login({ email: vals.email, password: vals.password }, function(ok, data){
+                        App.auth.login({ email: vals.email, password: vals.password, Device: navigator.userAgent || 'web' }, function(ok, data){
                             if (ok){
                                 me.close();
                                 new App.view.MainViewport().render(document.body);
@@ -99,7 +99,7 @@ App.view.LandingWindow = Ext.extend(Ext.Window, {
                             success: function(resp){
                                 // Try to auto-login after successful registration
                                 App.toast.success('Conta criada com sucesso. Efetuando login...');
-                                App.auth.login({ email: vals.email, password: vals.password }, function(ok, data){
+                                App.auth.login({ email: vals.email, password: vals.password, Device: navigator.userAgent || 'web' }, function(ok, data){
                                     if (ok){
                                         me.close();
                                         new App.view.MainViewport().render(document.body);
