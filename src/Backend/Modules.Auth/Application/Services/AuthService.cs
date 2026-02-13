@@ -40,8 +40,15 @@ namespace Kripton.Erp.Modules.Auth.Application.Services
                 IsActive = true
             };
 
-            // default role
-            user.Roles.Add(new Role { Name = "Usuário" });
+            // default role: try to reuse seeded role if exists
+            var role = await _userRepository.GetRoleByNameAsync("Usuário");
+            if (role == null)
+            {
+                role = new Role { Name = "Usuário" };
+                await _userRepository.AddRoleAsync(role);
+            }
+
+            user.Roles.Add(role);
 
             await _userRepository.AddAsync(user);
             await _userRepository.SaveChangesAsync();

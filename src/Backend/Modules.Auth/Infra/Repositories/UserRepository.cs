@@ -20,6 +20,16 @@ namespace Kripton.Erp.Modules.Auth.Infra.Repositories
         {
             await _db.Users.AddAsync(user);
         }
+        
+        public async Task<Role> GetRoleByNameAsync(string name)
+        {
+            return await _db.Roles.FirstOrDefaultAsync(r => r.Name == name);
+        }
+
+        public async Task AddRoleAsync(Role role)
+        {
+            await _db.Roles.AddAsync(role);
+        }
 
         public async Task<User> GetByEmailAsync(string email)
         {

@@ -13,6 +13,8 @@ namespace Kripton.Erp.Modules.Auth.Domain.Repositories
         Task UpdateAsync(User user);
         Task AddAsync(User user);
         Task SaveChangesAsync();
+        Task<Role> GetRoleByNameAsync(string name);
+        Task AddRoleAsync(Role role);
 
         Task AddRefreshTokenAsync(RefreshToken token);
         Task<RefreshToken> GetRefreshTokenAsync(string token);
