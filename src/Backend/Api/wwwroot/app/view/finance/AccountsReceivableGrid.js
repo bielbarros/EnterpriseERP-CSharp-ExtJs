@@ -73,34 +73,67 @@ App.view.finance.AccountsReceivableGrid = Ext.extend(Ext.grid.GridPanel, {
         App.view.finance.AccountsReceivableGrid.superclass.initComponent.apply(this, arguments);
 
         // load companies into combo and select first, then load AR store
-        try {
-            companiesStore.load({
-                callback: function(records){
-                    try {
-                        if (records && records.length > 0){
-                            var first = records[0];
-                            companyCombo.setValue(first.get('Id'));
-                            // trigger load for selected company
-                            this.store.load({ params: { companyId: first.get('Id'), start:0, limit:50 } });
-                        } else {
-                            // no companies, just load without companyId
-                            this.store.load();
-                        }
-                    } catch(e){ console.error(e); this.store.load(); }
-                },
-                scope: this
-            });
-        } catch(e){ console.error(e); this.store.load(); }
+        (function(self, cmpStore, combo){
+            try {
+                cmpStore.load({
+                    callback: function(records){
+                        try {
+                            // guard: grid or store may have been destroyed or replaced
+                            if (!self || !self.store || !self.store.load) return;
 
-        // update total badge on load
+                            if (records && records.length > 0){
+                                var first = records[0];
+                                // ensure combo is rendered before setting value
+                                combo.on('render', function(){
+                                    try { combo.setValue(first.get('Id')); } catch(e){ /* best-effort */ }
+                                });
+
+                                // safe load with existence check
+                                if (self.store && self.store.load){
+                                    self.store.load({
+                                        params: {
+                                            companyId: first.get('Id'),
+                                            start: 0,
+                                            limit: 50
+                                        }
+                                    });
+                                }
+                            } else {
+                                // no companies, just load without companyId (safe)
+                                if (self.store && self.store.load) self.store.load();
+                            }
+                        } catch(e){
+                            console.error(e);
+                            if (self && self.store && self.store.load) self.store.load();
+                        }
+                    },
+                    scope: this
+                });
+            } catch(e){
+                console.error(e);
+                if (self && self.store && self.store.load) self.store.load();
+            }
+        })(this, companiesStore, companyCombo);
+
+        // update total badge on load (safe formatting)
         try {
             this.store.on('load', function(st, records){
                 var total = 0;
                 Ext.each(records, function(r){
                     total += parseFloat(r.get('RemainingAmount') || 0);
                 });
+                var formatted = '';
+                try {
+                    if (Ext.util.Format && Ext.util.Format.currency){
+                        formatted = Ext.util.Format.currency(total, 'R$ ', 2);
+                    } else if (Ext.util.Format && Ext.util.Format.usMoney){
+                        formatted = Ext.util.Format.usMoney(total);
+                    } else {
+                        formatted = total;
+                    }
+                } catch(e){ formatted = total; }
                 var el = Ext.get('ar-total');
-                if (el && el.dom) el.dom.innerHTML = 'Total: ' + (Ext.util.Format ? Ext.util.Format.usMoney(total) : total);
+                if (el && el.dom) el.dom.innerHTML = 'Total: ' + formatted;
             });
         } catch(e){}
     }
