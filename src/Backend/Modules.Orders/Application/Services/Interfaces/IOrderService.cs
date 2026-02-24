@@ -12,6 +12,8 @@ namespace Kripton.Erp.Modules.Orders.Application.Services.Interfaces
         Task ConfirmOrderAsync(Guid id, Guid userId);
         Task CancelOrderAsync(Guid id, Guid userId);
         Task<IEnumerable<OrderDto>> ListByCompanyAsync(Guid companyId);
+        // List orders by tenant id
+        Task<IEnumerable<OrderDto>> ListByTenantAsync(Guid tenantId);
     }
 }
 

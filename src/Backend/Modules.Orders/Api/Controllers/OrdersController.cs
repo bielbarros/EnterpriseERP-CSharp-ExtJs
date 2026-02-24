@@ -19,6 +19,14 @@ namespace Kripton.Erp.Modules.Orders.Api.Controllers
             _service = service;
         }
 
+        [HttpGet("tenant/{tenantId:guid}")]
+        public async Task<IActionResult> ListByTenant(Guid tenantId)
+        {
+            var list = await _service.ListByTenantAsync(tenantId);
+            var arr = list?.ToList() ?? new List<OrderDto>();
+            return Ok(new { data = arr, total = arr.Count });
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateOrderDto dto)
         {

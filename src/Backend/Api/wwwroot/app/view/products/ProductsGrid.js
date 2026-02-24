@@ -25,7 +25,6 @@ App.view.products.ProductsGrid = Ext.extend(Ext.grid.GridPanel, {
             colModel: cm,
             viewConfig: {
                 forceFit: true,
-                emptyText: '<div style="padding:18px;font-size:14px;color:#444">Nenhum produto cadastrado.<br/><br/><button id="createProdBtn" style="padding:8px 12px;font-size:13px;">Criar novo produto</button></div>',
                 deferEmptyText: false
             },
             tbar: (function(){

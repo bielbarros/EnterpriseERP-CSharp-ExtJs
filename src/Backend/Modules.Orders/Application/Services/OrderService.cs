@@ -137,6 +137,12 @@ namespace Kripton.Erp.Modules.Orders.Application.Services
             return list.Select(Map);
         }
 
+        public async Task<IEnumerable<OrderDto>> ListByTenantAsync(Guid tenantId)
+        {
+            var list = await _repo.ListByTenantAsync(tenantId);
+            return list.Select(Map);
+        }
+
         private OrderDto Map(Order o) => new OrderDto
         {
             Id = o.Id,

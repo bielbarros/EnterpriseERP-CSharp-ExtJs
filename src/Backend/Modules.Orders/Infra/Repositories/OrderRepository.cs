@@ -42,6 +42,11 @@ namespace Kripton.Erp.Modules.Orders.Infra.Repositories
             return await _db.Orders.Where(o => o.CompanyId == companyId).ToListAsync();
         }
 
+        public async Task<IEnumerable<Order>> ListByTenantAsync(Guid tenantId)
+        {
+            return await _db.Orders.Where(o => o.TenantId == tenantId).ToListAsync();
+        }
+
         public async Task SaveChangesAsync()
         {
             await _db.SaveChangesAsync();

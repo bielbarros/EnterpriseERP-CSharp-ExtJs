@@ -101,6 +101,12 @@ App.view.MainViewport = Ext.extend(Ext.Viewport, {
                         case 'finance':
                             mainPanel.add(new App.view.finance.AccountsReceivableGrid());
                             break;
+                        case 'orders':
+                            mainPanel.add(new App.view.orders.OrdersGrid());
+                            break;
+                        case 'reports':
+                            mainPanel.add(new App.view.ReportsPanel());
+                            break;
                         default:
                             mainPanel.update('<h3>Módulo não implementado</h3>');
                     }
