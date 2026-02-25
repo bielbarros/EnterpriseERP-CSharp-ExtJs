@@ -1,138 +1,137 @@
-Acessos:
+Kripton ERP
+===========
 
-Email: teste@teste.com
-Senha: 123456
+Visão geral
+-----------
+Kripton ERP é uma aplicação modular (backend em ASP.NET Core + frontend ExtJS 3.x) que implementa módulos básicos de ERP: Produtos, Empresas, Clientes, Pedidos, Estoque, Financeiro, Usuários e Relatórios. O frontend está servido como arquivos estáticos em `src/Backend/Api/wwwroot` e o backend expõe uma API REST em `/api/v1`.
+
+Screenshots
+-----------
+Imagens dos módulos (exibidas abaixo). As imagens estão no diretório `img/` no root do repositório.
+
+Produtos
+![Produtos](img/produtos.png)
+
+Dashboard
+![Dashboard](img/dashboard.png)
+
+Empresas
+![Empresas](img/empresas.png)
+
+Clientes
+![Clientes](img/cliente.png)
+
+Pedidos
+![Pedidos](img/pedido.png)
+
+Estoque
+![Estoque](img/estoque.png)
+
+Financeiro
+![Financeiro](img/financeiro.png)
+
+Relatórios
+![Relatórios](img/relatorios.png)
+
+Pré-requisitos
+--------------
+- .NET SDK 8.0+ instalado
+- SQL Server acessível (local ou remoto)
+- Node/npm apenas se for editar/compilar assets front-end (não necessário para rodar estático)
+- PowerShell (Windows) recomendado para scripts auxiliares
+
+Estrutura principal
+-------------------
+- src/Backend/Api/                      — projeto ASP.NET Core que serve a API e o frontend estático
+- src/Backend/Modules.*/                — módulos por domínio (Products, Clients, Orders, Finance, Inventory, Auth, Companies, etc.)
+- src/Backend/Api/wwwroot/              — frontend ExtJS (apps, views, stores, index.html)
+- scripts/                              — scripts úteis (migrações, seeds, helpers)
+- imgs/                                 — screenshots dos módulos (usadas no README e documentação)
+
+Execução rápida (desenvolvimento)
+---------------------------------
+1) Ajuste a string de conexão em `src/Backend/Api/appsettings.Development.json` ou use a variável de ambiente `ConnectionStrings__DefaultConnection`.
+2) Configure a chave JWT (apenas em desenvolvimento): adicione `Jwt:Key`, `Jwt:Issuer` e `Jwt:Audience` em `src/Backend/Api/appsettings.Development.json` ou use User Secrets.
+3) Rodar migrações e popular o banco (opcional):
+   - Scripts de migração estão em `src/Backend/Api/src/**/Infra/Data/Migrations/` e há helpers em `scripts/run_migrations.ps1`.
+   - Seeds SQL de exemplo estão em `src/Backend/Modules.*/*/Sql/` e também foram gerados scripts auxiliares no repositório (`scripts/`).
+4) Iniciar a aplicação em modo Development:
+   - PowerShell (recomendado):
+     PS> .\run-dev.ps1
+   - ou usando dotnet:
+     PS> $Env:ASPNETCORE_ENVIRONMENT = "Development"
+     PS> dotnet run --project .\src\Backend\Api\Api.csproj
+5) Abrir o navegador em http://localhost:5000/index.html (o Program.cs em Development tenta abrir automaticamente).
+
+Frontend (ExtJS)
+----------------
+- Os arquivos estáticos do frontend ficam em `src/Backend/Api/wwwroot/`.
+- O arquivo de entrada é `index.html` que faz include das dependências ExtJS e dos arquivos `app/*`.
+- Para alterar visual ou compor novos componentes edite `wwwroot/app/view/*` e `wwwroot/app/store/*`.
+- Observação: usamos ExtJS 3.x (legacy). Muitos componentes seguem patterns antigos (tpl, Ext.Panel, Ext.Viewport).
+
+Endpoints principais (visão rápida)
+----------------------------------
+- Auth
+  - POST /api/v1/auth/login
+  - POST /api/v1/auth/register
+- Products
+  - GET /api/v1/Products/tenant/{tenantId}
+  - GET /api/v1/Products/{id}
+  - POST /api/v1/Products
+  - PUT /api/v1/Products/{id}
+  - POST /api/v1/Products/{id}/upload-logo
+- Companies
+  - GET /api/v1/Companies/tenant/{tenantId}
+  - POST /api/v1/Companies
+  - PUT /api/v1/Companies/{id}
+  - POST /api/v1/Companies/{id}/upload-logo
+- Clients
+  - GET /api/v1/Clients/tenant/{tenantId}
+  - POST /api/v1/Clients
+  - PUT /api/v1/Clients/{id}
+  - GET /api/v1/Clients/{id}/purchases
+- Orders
+  - GET /api/v1/Orders/{id}
+  - POST /api/v1/Orders
+  - GET /api/v1/Orders/tenant/{tenantId}
+  - POST /api/v1/Orders/{id}/confirm
+  - POST /api/v1/Orders/{id}/cancel
+- Inventory / Stock
+  - GET /api/v1/Stock/movements
+  - POST /api/v1/Stock/movements
+  - GET /api/v1/Stock/products/{productId}/company/{companyId}/balance
+- Finance
+  - GET /api/v1/Finance/accounts/company/{companyId}
+  - POST /api/v1/Finance/accounts/{id}/pay
+- Users (Admin only)
+  - GET /api/v1/Users/tenant/{tenantId}  (requer role Admin)
+  - POST /api/v1/Users
+  - PUT /api/v1/Users/{id}
+- Reports
+  - GET /api/v1/reports/sales?from=&to=&companyId=
+  - GET /api/v1/reports/top-products?top=10&companyId=
+  - GET /api/v1/reports/accounts-summary?companyId=
+
+Verificações e troubleshooting rápido
+-------------------------------------
+- Se ver 403 em /Users/tenant it's because that endpoint requires Admin role. Use conta Admin ou ajuste permissões.
+- Se ver 404 em arquivos ExtJS (ext-all.js, ext-all.css ou imagens) verifique `wwwroot/ext/*` e cache do navegador.
+- JWT: se receber erro "Jwt:Key is not configured", configure `Jwt:Key` em appsettings.Development.json (ou use User Secrets).
+- Porta em uso: caso Kestrel não inicie por porta ocupada, use `--urls` ou altere `ASPNETCORE_URLS`.
+- Logs: Backend escreve no console; frontend use DevTools (Console + Network) para depurar requests e scripts.
+
+Populando dados de desenvolvimento
+----------------------------------
+- Há scripts SQL e seeds no projeto para popular tenants de teste. Exemplo:
+  - scripts/seed_tenant.sql (ou similar) — contém instruções para inserir Companies, Clients, Products, Orders e Users de teste.
+- Também está disponível o arquivo `src/Backend/Modules.Auth/Sql/auth_schema.sql` que descreve a tabela de Users/Roles.
 
 
-SET NOCOUNT ON;
-BEGIN TRAN;
+Notas finais
+------------
+- Este README é um guia rápido para desenvolvimento e testes locais. Para produção, garanta configuração segura de JWT, HTTPS e um reverse proxy apropriado.
+- As imagens dos módulos estão em `img/` — use-as na documentação ou no README estendido.
 
--- CONFIG
-DECLARE @TenantId UNIQUEIDENTIFIER = '6e94156d-9313-4a25-bdd0-daec4527917a';
-DECLARE @Email NVARCHAR(256) = 'teste@teste.com';
-DECLARE @PasswordHash NVARCHAR(512) = '$2a$12$C6UzMDM.H6dfI/f/IKcEeOu1Y1Q9h8Z0nqf7rW8xY2z3A4b5C6DFe'; -- bcrypt para "123456"
-DECLARE @UserId UNIQUEIDENTIFIER = NEWID();
 
--- 1) Roles
-IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE Name = 'Usuário') INSERT INTO dbo.Roles (Id, Name) VALUES (NEWID(), 'Usuário');
-IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE Name = 'Admin') INSERT INTO dbo.Roles (Id, Name) VALUES (NEWID(), 'Admin');
-IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE Name = 'Financeiro') INSERT INTO dbo.Roles (Id, Name) VALUES (NEWID(), 'Financeiro');
 
--- 2) Usuário (cria ou atualiza tenant)
-IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = @Email)
-BEGIN
-    INSERT INTO dbo.Users (Id, TenantId, Email, PasswordHash, Name, IsActive, CreatedAt)
-    VALUES (@UserId, @TenantId, @Email, @PasswordHash, 'Usuário Demo', 1, SYSUTCDATETIME());
-END
-ELSE
-BEGIN
-    SELECT @UserId = Id FROM dbo.Users WHERE Email = @Email;
-    UPDATE dbo.Users SET TenantId = @TenantId WHERE Id = @UserId;
-END
-
--- 3) Vincular role "Usuário"
-DECLARE @RoleUsuarioId UNIQUEIDENTIFIER = (SELECT Id FROM dbo.Roles WHERE Name = 'Usuário');
-IF NOT EXISTS (SELECT 1 FROM dbo.UserRoles WHERE UserId = @UserId AND RoleId = @RoleUsuarioId)
-    INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES (@UserId, @RoleUsuarioId);
-
--- 4) Empresas (LogoUrl = '')
-IF NOT EXISTS (SELECT 1 FROM dbo.Companies WHERE TenantId = @TenantId)
-BEGIN
-  INSERT INTO dbo.Companies (Id, TenantId, Name, Cnpj, LogoUrl, IsActive, Street, Number, Complement, Neighborhood, City, State, PostalCode, CreatedAt)
-  VALUES (NEWID(), @TenantId, 'Kripton Demo - Tenant', '00.000.000/0001-00', '', 1, 'Av. Demo', '100', '', 'Centro', 'São Paulo', 'SP', '01000-000', SYSUTCDATETIME()),
-         (NEWID(), @TenantId, 'Kripton Filial - Tenant', '11.111.111/0001-11', '', 1, 'Rua Demo', '200', '', 'Bairro', 'Campinas', 'SP', '13000-000', SYSUTCDATETIME());
-END
-
--- 5) Clientes (upsert por CpfCnpj)
-DECLARE @ClientCpf1 NVARCHAR(20) = '12345678901';
-DECLARE @ClientCpf2 NVARCHAR(20) = '12345678000199';
-DECLARE @Client1 UNIQUEIDENTIFIER = NULL;
-DECLARE @Client2 UNIQUEIDENTIFIER = NULL;
-
-SELECT @Client1 = Id FROM dbo.Clients WHERE CpfCnpj = @ClientCpf1;
-IF @Client1 IS NULL
-BEGIN
-  SET @Client1 = NEWID();
-  INSERT INTO dbo.Clients (Id, TenantId, Type, Name, CpfCnpj, InscricaoEstadual, CreditLimit, IsActive, IsDeleted, CreatedAt)
-  VALUES (@Client1, @TenantId, 0, 'Cliente Demo Físico', @ClientCpf1, NULL, 2000.00, 1, 0, SYSUTCDATETIME());
-END
-ELSE
-  UPDATE dbo.Clients SET TenantId = @TenantId WHERE Id = @Client1;
-
-SELECT @Client2 = Id FROM dbo.Clients WHERE CpfCnpj = @ClientCpf2;
-IF @Client2 IS NULL
-BEGIN
-  SET @Client2 = NEWID();
-  INSERT INTO dbo.Clients (Id, TenantId, Type, Name, CpfCnpj, InscricaoEstadual, CreditLimit, IsActive, IsDeleted, CreatedAt)
-  VALUES (@Client2, @TenantId, 1, 'Cliente Demo Jurídico', @ClientCpf2, '123456789', 50000.00, 1, 0, SYSUTCDATETIME());
-END
-ELSE
-  UPDATE dbo.Clients SET TenantId = @TenantId WHERE Id = @Client2;
-
--- 6) Produtos (insere se não houver)
-IF NOT EXISTS (SELECT 1 FROM dbo.Products WHERE TenantId = @TenantId)
-BEGIN
-  INSERT INTO dbo.Products (Id, TenantId, SKU, Barcode, Name, Description, UnitOfMeasure, Cost, Price, MarginPercent, MinStock, ControlsStock, IsActive, CreatedAt)
-  VALUES (NEWID(), @TenantId, 'SKU-TEN-001', '7890000000100', 'Produto Tenant A', 'Descrição A', 'UN', 1.00, 5.00, 400.00, 5, 1, 1, SYSUTCDATETIME()),
-         (NEWID(), @TenantId, 'SKU-TEN-002', '7890000000200', 'Produto Tenant B', 'Descrição B', 'UN', 2.50, 12.00, 380.00, 10, 1, 1, SYSUTCDATETIME()),
-         (NEWID(), @TenantId, 'SKU-TEN-003', '7890000000300', 'Produto Tenant C', 'Descrição C', 'UN', 0.30, 1.50, 400.00, 20, 1, 1, SYSUTCDATETIME());
-END
-
--- 7) Identificadores úteis (sem TOP + OFFSET compatível)
-DECLARE @FirstCompanyId UNIQUEIDENTIFIER =
-    (SELECT Id FROM dbo.Companies WHERE TenantId = @TenantId ORDER BY CreatedAt OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY);
-
-DECLARE @P1 UNIQUEIDENTIFIER = (
-  SELECT Id FROM dbo.Products WHERE TenantId = @TenantId ORDER BY CreatedAt OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-);
-DECLARE @P2 UNIQUEIDENTIFIER = (
-  SELECT Id FROM dbo.Products WHERE TenantId = @TenantId ORDER BY CreatedAt OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY
-);
-DECLARE @P3 UNIQUEIDENTIFIER = (
-  SELECT Id FROM dbo.Products WHERE TenantId = @TenantId ORDER BY CreatedAt OFFSET 2 ROWS FETCH NEXT 1 ROWS ONLY
-);
-
--- 8) Movimentações iniciais (se não houver)
-IF @FirstCompanyId IS NOT NULL AND @P1 IS NOT NULL
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM dbo.StockMovements WHERE ProductId = @P1 AND CompanyId = @FirstCompanyId)
-  BEGIN
-    INSERT INTO dbo.StockMovements (Id, ProductId, CompanyId, Type, Quantity, OccurredAt, Reference, UserId, Note)
-    VALUES (NEWID(), @P1, @FirstCompanyId, 1, 100.00, SYSUTCDATETIME(), 'InitialStock', @UserId, 'Entrada inicial'),
-           (NEWID(), @P2, @FirstCompanyId, 1, 50.00, SYSUTCDATETIME(), 'InitialStock', @UserId, 'Entrada inicial'),
-           (NEWID(), @P3, @FirstCompanyId, 1, 200.00, SYSUTCDATETIME(), 'InitialStock', @UserId, 'Entrada inicial');
-  END
-END
-
--- 9) Pedidos de exemplo (cria apenas se não houver)
-IF NOT EXISTS (SELECT 1 FROM dbo.Orders WHERE TenantId = @TenantId)
-BEGIN
-  DECLARE @OrderA UNIQUEIDENTIFIER = NEWID();
-  INSERT INTO dbo.Orders (Id, TenantId, CompanyId, ClientId, CreatedAt, Status, TotalAmount, TotalTaxes, TotalDiscounts)
-  VALUES (@OrderA, @TenantId, @FirstCompanyId, @Client1, SYSUTCDATETIME(), 0, 0.00, 0.00, 0.00);
-
-  INSERT INTO dbo.OrderItems (Id, OrderId, ProductId, Quantity, UnitPrice, Discount, Taxes, LineTotal)
-  VALUES (NEWID(), @OrderA, @P1, 5.00, 5.00, 0.00, 0.00, 25.00),
-         (NEWID(), @OrderA, @P2, 1.00, 12.00, 0.00, 0.00, 12.00);
-
-  UPDATE dbo.Orders
-  SET TotalAmount = (SELECT ISNULL(SUM(LineTotal),0) FROM dbo.OrderItems WHERE OrderId = @OrderA)
-  WHERE Id = @OrderA;
-END
-
--- 10) Contas a receber (para pedidos confirmados sem AR)
-INSERT INTO dbo.AccountsReceivable (Id, OrderId, CompanyId, ClientId, DueDate, Amount, RemainingAmount, Status, Description, CreatedAt)
-SELECT NEWID(), o.Id, o.CompanyId, o.ClientId, DATEADD(day,30,SYSUTCDATETIME()), o.TotalAmount, o.TotalAmount, 0, 'Conta gerada (seed)', SYSUTCDATETIME()
-FROM dbo.Orders o
-WHERE o.TenantId = @TenantId
-  AND o.Status = 1 -- Confirmed
-  AND NOT EXISTS (SELECT 1 FROM dbo.AccountsReceivable ar WHERE ar.OrderId = o.Id);
-
--- 11) Verificações finais
-SELECT Id, Email, Name, TenantId FROM dbo.Users WHERE TenantId = @TenantId;
-SELECT Id, Name, Cnpj, TenantId FROM dbo.Companies WHERE TenantId = @TenantId;
-SELECT Id, Name, CpfCnpj, TenantId FROM dbo.Clients WHERE TenantId = @TenantId;
-SELECT Id, SKU, Name, Price, TenantId FROM dbo.Products WHERE TenantId = @TenantId;
-SELECT Id, CompanyId, ClientId, Status, TotalAmount, TenantId FROM dbo.Orders WHERE TenantId = @TenantId;
-
-COMMIT TRAN;

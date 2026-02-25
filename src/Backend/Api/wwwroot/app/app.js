@@ -8,6 +8,19 @@ Ext.onReady(function(){
     App.auth = new App.util.AuthService(App.api);
     App.toast = new App.util.Toast();
 
+    // Configure currency formatting to Brazilian Real globally
+    try {
+        if (Ext && Ext.util && Ext.util.Format) {
+            Ext.util.Format.currencySign = 'R$ ';
+            Ext.util.Format.currencyAtEnd = false;
+            Ext.util.Format.currencyPrecision = 2;
+            // override usMoney to use currency with R$
+            Ext.util.Format.usMoney = function(v) {
+                try { return Ext.util.Format.currency(v, Ext.util.Format.currencySign, Ext.util.Format.currencyPrecision); } catch(e) { return v; }
+            };
+        }
+    } catch(e){ console.error('currency format init failed', e); }
+
     // Initialize global Ajax interceptor
     try { 
         App.api.initInterceptors(); 
