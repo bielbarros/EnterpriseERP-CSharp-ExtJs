@@ -31,7 +31,6 @@ App.view.LoginWindow = Ext.extend(Ext.Window, {
                         if (ok){
                             me.close();
                             new App.view.MainViewport().render(document.body);
-                            App.toast.success('Bem vindo');
                         } else {
                             App.toast.error('Credenciais inválidas');
                         }

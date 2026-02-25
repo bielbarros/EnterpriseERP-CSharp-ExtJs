@@ -57,12 +57,16 @@
         /* app header tweaks */
         .app-breadcrumbs { margin-left:12px; font-size:14px; color:#333; }
         #app-logo { display:inline-flex; align-items:center; gap:8px; }
-        /* KPI cards */
-        .kpi-row { display:flex; align-items:center; gap:12px; }
-        .kpi-card { background:#fff; border:1px solid #e0e6ef; padding:10px 14px; border-radius:6px; box-shadow:0 1px 0 rgba(0,0,0,0.03); min-width:110px; text-align:left; }
-        .kpi-card .kpi-value { font-size:18px; font-weight:700; color:#2c7be5; }
-        .kpi-card .kpi-label { font-size:12px; color:#666; margin-top:4px; }
+        /* KPI cards (legacy style) */
+        .kpi-legacy{ border:1px solid #99bbe8; background: linear-gradient(#f6f9fc,#e3effa); margin-right:8px; }
+        .kpi-legacy .x-panel-header{ background: #d0def0 !important; font-weight:bold; }
+        .kpi-value{ font-size:24px; font-weight:bold; text-align:center; color:#15428b; }
+        .kpi-legacy .kpi-label{ text-align:center; color:#333; margin-top:6px; font-size:12px; }
         .qa-btn { padding:6px 10px; margin-left:6px; background:#2f7fd2; color:#fff; border-radius:4px; border:none; cursor:pointer; }
+
+        /* legacy grid look */
+        .legacy-grid .x-grid3-row{ border-bottom:1px solid #eee; }
+        .legacy-grid .x-grid3-header { background:#f0f4fb; }
     </style>
 </head>
 <body>
